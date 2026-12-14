@@ -61,6 +61,26 @@ const nextConfig = {
         destination: '/services/google-ads-agency-indore',
         permanent: true,
       },
+      {
+        source: '/images/blog-ads.jpg',
+        destination: '/images/blog-ads.webp',
+        permanent: true,
+      },
+      {
+        source: '/images/blog-seo.jpg',
+        destination: '/images/blog-seo.webp',
+        permanent: true,
+      },
+      {
+        source: '/images/blog-strategy.jpg',
+        destination: '/images/blog-strategy.webp',
+        permanent: true,
+      },
+      {
+        source: '/images/founder-portrait.jpg',
+        destination: '/images/founder-portrait.webp',
+        permanent: true,
+      },
     ]
   },
   turbopack: {

@@ -1,3 +1,5 @@
+import { normalizeLegacyImagePath } from './cmsBlog'
+
 export interface OwnerHighlight {
   label: string
   value: string
@@ -175,7 +177,9 @@ export function parseOwnerProfile(
     location: asString(value.location) || defaultOwnerProfile.location,
     experienceYears:
       asString(value.experienceYears) || defaultOwnerProfile.experienceYears,
-    photo: asString(value.photo) || defaultOwnerProfile.photo,
+    photo:
+      normalizeLegacyImagePath(asString(value.photo)) ||
+      defaultOwnerProfile.photo,
     quote: asString(value.quote) || defaultOwnerProfile.quote,
     bio: asString(value.bio) || defaultOwnerProfile.bio,
     highlights: highlights.length ? highlights : defaultOwnerProfile.highlights,

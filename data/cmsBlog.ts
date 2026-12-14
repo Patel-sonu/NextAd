@@ -7,6 +7,18 @@ import type {
 
 export type CMSBlogStatus = 'published' | 'unpublished' | 'deleted'
 
+const LEGACY_LOCAL_IMAGE_MAP: Record<string, string> = {
+  '/images/blog-ads.jpg': '/images/blog-ads.webp',
+  '/images/blog-seo.jpg': '/images/blog-seo.webp',
+  '/images/blog-strategy.jpg': '/images/blog-strategy.webp',
+  '/images/founder-portrait.jpg': '/images/founder-portrait.webp',
+}
+
+/** Maps legacy JPG local paths already persisted in CMS records to their WebP replacements. */
+export function normalizeLegacyImagePath(src: string): string {
+  return LEGACY_LOCAL_IMAGE_MAP[src] ?? src
+}
+
 export interface CMSBlogCategory {
   id: string | number
   name: string
@@ -205,10 +217,10 @@ export function parseCMSBlogPost(value: Record<string, unknown>): CMSBlogPost {
     subcategory: asString(value.subcategory) || 'Agency Selection Guides',
     date: asString(value.date) || todayIsoDate(),
     readTime: asString(value.readTime) || '5 min read',
-    image: asString(value.image) || '/images/blog-strategy.webp',
+    image: normalizeLegacyImagePath(asString(value.image)) || '/images/blog-strategy.webp',
     author: asString(value.author) || 'NextAd Team',
     authorUserId: asString(value.authorUserId),
-    authorImage: asString(value.authorImage),
+    authorImage: normalizeLegacyImagePath(asString(value.authorImage)),
     metaTitle: asString(value.metaTitle),
     metaDescription: asString(value.metaDescription),
     seoKeywords: asString(value.seoKeywords),

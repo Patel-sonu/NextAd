@@ -1,3 +1,4 @@
+import { normalizeLegacyImagePath } from './cmsBlog'
 import type {
   PortfolioItem,
   PortfolioResultMetric,
@@ -138,8 +139,10 @@ export function parseCMSPortfolioItem(
     metricLabel: asString(value.metricLabel) || 'Key Outcome',
     metricValue: asString(value.metricValue),
     summary: asString(value.summary),
-    image: asString(value.image) || '/images/blog-strategy.webp',
-    gallery: asStringArray(value.gallery),
+    image:
+      normalizeLegacyImagePath(asString(value.image)) ||
+      '/images/blog-strategy.webp',
+    gallery: asStringArray(value.gallery).map(normalizeLegacyImagePath),
     challenge: asString(value.challenge),
     solution: asString(value.solution),
     deliverables: asStringArray(value.deliverables),

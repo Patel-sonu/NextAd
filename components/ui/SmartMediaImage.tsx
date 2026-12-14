@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { normalizeLegacyImagePath } from '@/data/cmsBlog'
 
 /**
  * Returns true when Next.js Image Optimization can safely fetch and optimize `src`
@@ -40,12 +41,13 @@ export default function SmartMediaImage({
   sizes?: string
   className?: string
 }) {
-  const unoptimized = !isOptimizableImageSrc(src)
+  const resolvedSrc = normalizeLegacyImagePath(src)
+  const unoptimized = !isOptimizableImageSrc(resolvedSrc)
 
   if (fill) {
     return (
       <Image
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         fill
         priority={priority}
@@ -58,7 +60,7 @@ export default function SmartMediaImage({
 
   return (
     <Image
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       width={width ?? 1200}
       height={height ?? 750}
