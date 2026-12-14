@@ -14,15 +14,23 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Quote,
   Send,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 
+import HomeSectionBackdrop from "@/components/ui/HomeSectionBackdrop";
+import SmartMediaImage from "@/components/ui/SmartMediaImage";
+import { isDisplayableImage } from "@/data/cmsBlog";
 import {
   DEFAULT_CONTACT_FORM_SETTINGS,
   type ContactFormSettings,
 } from "@/data/contactForm";
+import {
+  defaultOwnerProfile,
+  type OwnerProfileData,
+} from "@/data/ownerProfile";
 import { siteConfig } from "@/src/lib/siteConfig";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -148,11 +156,14 @@ function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
 export default function ContactSection({
   isPage = false,
   variant = "full",
+  ownerProfile,
 }: {
   isPage?: boolean;
   variant?: "full" | "compact";
+  ownerProfile?: OwnerProfileData;
 }) {
   const isCompact = variant === "compact";
+  const founder = ownerProfile ?? defaultOwnerProfile;
   const reduceMotion = !!useReducedMotion();
   const [formConfig, setFormConfig] = useState<ContactFormSettings>(
     DEFAULT_CONTACT_FORM_SETTINGS,
@@ -249,15 +260,21 @@ export default function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className={`relative isolate overflow-hidden border-t border-white/10 bg-[#072027] text-white selection:bg-[#F3292C] selection:text-white ${
+      className={`relative isolate overflow-hidden border-t border-white/10 text-white selection:bg-[#F3292C] selection:text-white ${
         isPage
-          ? "min-h-screen pb-24 pt-28 sm:pb-32 sm:pt-36"
-          : "py-24 sm:py-28"
+          ? "min-h-screen bg-[#072027] pb-24 pt-28 sm:pb-32 sm:pt-36"
+          : isCompact
+            ? "bg-[#030814] py-20 sm:py-24"
+            : "bg-[#072027] py-20 sm:py-24"
       }`}
     >
-      <ContactSpecialBackground reduceMotion={reduceMotion} />
+      {isCompact ? (
+        <HomeSectionBackdrop glow="red" position="top-left" />
+      ) : (
+        <ContactSpecialBackground reduceMotion={reduceMotion} />
+      )}
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-8 lg:px-10">
         {isPage && (
           <nav
             aria-label="Breadcrumb"
@@ -273,16 +290,15 @@ export default function ContactSection({
           </nav>
         )}
 
-        <div className="grid grid-cols-1 items-stretch gap-14 lg:grid-cols-2 lg:gap-24 xl:gap-32">
-          {/* LEFT COLUMN: Agency pitch & clickable direct routes */}
+        <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+          {/* LEFT COLUMN: Agency pitch, compact founder block (home) & clickable direct routes */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: EASE }}
             className="flex h-full flex-col"
           >
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-[#FF9B00] backdrop-blur-md">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FF9B00] backdrop-blur-md">
               <Sparkles size={14} aria-hidden="true" /> Clear Direction • Relevant Creative
             </span>
 
@@ -296,12 +312,49 @@ export default function ContactSection({
               </span>
             </HeadingTag>
 
-            <p className="mt-5 text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-white/75 sm:text-lg">
               Stop boosting randomly. Start marketing with a plan. We help businesses move beyond inconsistent marketing and build a stronger, more visible digital presence.
             </p>
 
+            {isCompact && (
+              <div className="mt-7 rounded-2xl border border-white/12 bg-[#071126]/90 p-5 backdrop-blur-sm">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#FF9B00]">
+                  Talk to the founder
+                </p>
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#FF9B00]/45 bg-[#030814]">
+                    {isDisplayableImage(founder.photo) && (
+                      <SmartMediaImage
+                        src={founder.photo}
+                        alt={`${founder.name} — ${founder.role}`}
+                        fill
+                        sizes="56px"
+                        className="object-cover object-top"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-[family-name:var(--font-playfair)] text-lg font-bold text-white">
+                      {founder.name}
+                    </p>
+                    <p className="text-xs font-medium text-white/65">
+                      {founder.role}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 flex items-start gap-2 text-xs italic leading-relaxed text-white/80 sm:text-sm">
+                  <Quote
+                    size={14}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0 text-[#F3292C]"
+                  />
+                  <span>&ldquo;{founder.quote}&rdquo;</span>
+                </p>
+              </div>
+            )}
+
             {/* Direct Contact Cards (All clickable links) */}
-            <div className="mt-10 space-y-4">
+            <div className="mt-7 space-y-3.5">
               {/* WhatsApp Link */}
               {siteConfig.whatsappNumber && (
                 <a
@@ -480,20 +533,37 @@ export default function ContactSection({
             )}
           </motion.div>
 
-          {/* RIGHT COLUMN: Larger White Form Card matching sidebar height & width */}
+          {/* RIGHT COLUMN: Form Card (opaque dark card on Home, white card on /contact-us) */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
             className="flex h-full w-full"
           >
-            <div className="flex h-full w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-8 text-[#071B3A] shadow-2xl sm:p-10 lg:p-12">
-              <div className="mb-7 border-b border-slate-100 pb-6">
-                <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-extrabold text-[#071B3A] sm:text-3xl lg:text-4xl">
+            <div
+              className={`flex h-full w-full flex-col rounded-3xl border p-8 shadow-2xl sm:p-10 lg:p-12 ${
+                isCompact
+                  ? "border-white/15 bg-[#071126] text-white"
+                  : "border-slate-200/80 bg-white text-[#071B3A]"
+              }`}
+            >
+              <div
+                className={`mb-7 border-b pb-6 ${
+                  isCompact ? "border-white/10" : "border-slate-100"
+                }`}
+              >
+                <h2
+                  className={`font-[family-name:var(--font-playfair)] text-2xl font-extrabold sm:text-3xl lg:text-4xl ${
+                    isCompact ? "text-white" : "text-[#071B3A]"
+                  }`}
+                >
                   Get a Free Initial Review
                 </h2>
-                <p className="mt-2 text-sm text-slate-600 sm:text-base">
+                <p
+                  className={`mt-2 text-sm sm:text-base ${
+                    isCompact ? "text-white/70" : "text-slate-600"
+                  }`}
+                >
                   Tell us about your business and goals. We&apos;ll review your digital footprint and discuss a practical path forward.
                 </p>
               </div>
@@ -503,8 +573,12 @@ export default function ContactSection({
                 <div
                   className={`mb-6 rounded-xl p-4 text-sm font-semibold ${
                     status.type === "success"
-                      ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : "border border-red-200 bg-red-50 text-red-800"
+                      ? isCompact
+                        ? "border border-emerald-500/40 bg-emerald-950/70 text-emerald-200"
+                        : "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : isCompact
+                        ? "border border-red-500/40 bg-red-950/70 text-red-200"
+                        : "border border-red-200 bg-red-50 text-red-800"
                   }`}
                 >
                   {status.message}
@@ -537,7 +611,7 @@ export default function ContactSection({
                       <div>
                         <label
                           htmlFor="compact-contact-name"
-                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-white/85"
                         >
                           Your Name *
                         </label>
@@ -547,14 +621,14 @@ export default function ContactSection({
                           type="text"
                           required
                           placeholder="e.g. Rahul Sharma"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                          className="w-full rounded-xl border border-white/20 bg-[#0B1530] px-4 py-3.5 text-base text-white placeholder:text-slate-400 transition-colors focus:border-[#FF9B00] focus:bg-[#0D1A3A] focus:outline-none focus:ring-2 focus:ring-[#FF9B00]/25"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="compact-contact-phone"
-                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-white/85"
                         >
                           Phone Number *
                         </label>
@@ -564,7 +638,7 @@ export default function ContactSection({
                           type="tel"
                           required
                           placeholder="+91 98765 00000"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                          className="w-full rounded-xl border border-white/20 bg-[#0B1530] px-4 py-3.5 text-base text-white placeholder:text-slate-400 transition-colors focus:border-[#FF9B00] focus:bg-[#0D1A3A] focus:outline-none focus:ring-2 focus:ring-[#FF9B00]/25"
                         />
                       </div>
                     </div>
@@ -572,7 +646,7 @@ export default function ContactSection({
                     <div className="flex flex-1 flex-col">
                       <label
                         htmlFor="compact-contact-message"
-                        className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
+                        className="mb-2 block text-xs font-bold uppercase tracking-wider text-white/85"
                       >
                         What is your current visibility or marketing challenge? *
                       </label>
@@ -582,7 +656,7 @@ export default function ContactSection({
                         required
                         rows={4}
                         placeholder="Tell us about your services, your target audience, and the next business milestone you want to reach."
-                        className="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        className="w-full flex-1 rounded-xl border border-white/20 bg-[#0B1530] px-4 py-3.5 text-base text-white placeholder:text-slate-400 transition-colors focus:border-[#FF9B00] focus:bg-[#0D1A3A] focus:outline-none focus:ring-2 focus:ring-[#FF9B00]/25"
                       />
                     </div>
                   </>
@@ -756,14 +830,18 @@ export default function ContactSection({
                     )}
                   </button>
 
-                  <p className="text-center text-xs text-slate-500">
+                  <p
+                    className={`text-center text-xs ${
+                      isCompact ? "text-white/60" : "text-slate-500"
+                    }`}
+                  >
                     🔒 No pushy sales pitch. Practical insights tailored to your business.
                   </p>
                   {isCompact && (
                     <div className="text-center">
                       <Link
                         href="/contact-us"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071B3A] underline decoration-[#F3292C]/40 underline-offset-4 transition-colors hover:text-[#F3292C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF9B00] underline decoration-[#FF9B00]/45 underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
                       >
                         Full contact page
                         <ArrowUpRight size={14} aria-hidden="true" />

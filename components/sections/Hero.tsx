@@ -50,7 +50,7 @@ export default function Hero({
     <section
       id="hero"
       aria-labelledby="hero-heading"
-      className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#030814] pt-28 pb-20 text-white sm:pt-36 sm:pb-24"
+      className="relative isolate flex items-center justify-center overflow-hidden bg-[#030814] pt-28 pb-20 text-white sm:pt-36 sm:pb-24 lg:min-h-[680px]"
     >
 
       {/* 1. Dark Grid Background */}
@@ -153,7 +153,7 @@ export default function Hero({
       {/* 6. MAIN TEXT CONTENT */}
       <div className="relative z-20 mx-auto w-full max-w-4xl px-6 text-center sm:px-8 pointer-events-none">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"

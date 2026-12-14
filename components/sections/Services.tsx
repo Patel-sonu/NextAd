@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import AnimatedFeatureCard from "@/components/ui/AnimatedFeatureCard";
+import HomeSectionBackdrop from "@/components/ui/HomeSectionBackdrop";
 import { getServiceIcon } from "@/components/ui/ServiceIcon";
 import type { FrontendServiceItem, ServiceIconKey } from "@/data/cmsService";
 import { services as defaultStaticServices } from "@/data/services";
@@ -95,91 +96,6 @@ const growthShapes: Record<string, number[]> = {
   "performance-marketing": [0.15, 0.3, 0.45, 0.6, 0.72, 0.85, 1],
   "lead-generation": [0.2, 0.35, 0.3, 0.6, 0.75, 0.7, 0.95],
 };
-
-/** Fixed positions so server and client render the same markup. */
-const particles = [
-  { top: "12%", left: "8%", size: 3, delay: 0 },
-  { top: "22%", left: "32%", size: 2, delay: 1.2 },
-  { top: "68%", left: "6%", size: 2, delay: 2.1 },
-  { top: "82%", left: "28%", size: 3, delay: 0.6 },
-  { top: "16%", left: "62%", size: 2, delay: 1.8 },
-  { top: "40%", left: "92%", size: 3, delay: 0.3 },
-  { top: "74%", left: "70%", size: 2, delay: 2.6 },
-  { top: "90%", left: "88%", size: 3, delay: 1.4 },
-];
-
-/* ------------------------------------------------------------------ */
-/* Background: grid + drifting glows + orbit rings + particles        */
-/* ------------------------------------------------------------------ */
-function ServicesBackground({ reduceMotion }: { reduceMotion: boolean }) {
-  const gridMask =
-    "radial-gradient(ellipse 80% 70% at 50% 50%, #000 25%, transparent 78%)";
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Grid lines, same family as the Hero grid */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: gridMask,
-          WebkitMaskImage: gridMask,
-        }}
-      />
-
-      {/* Drifting brand glows */}
-      <motion.div
-        className="absolute -left-40 top-0 h-[560px] w-[560px] rounded-full bg-[#F3292C]/20 blur-[150px]"
-        animate={reduceMotion ? undefined : { x: [0, 80, 0], y: [0, 50, 0] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute -right-32 bottom-0 h-[520px] w-[520px] rounded-full bg-[#FF9B00]/15 blur-[150px]"
-        animate={reduceMotion ? undefined : { x: [0, -70, 0], y: [0, -40, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      {/* Orbit rings, echoing the Hero's orrery */}
-      <div className="absolute right-[-18%] top-1/2 hidden h-[980px] w-[980px] -translate-y-1/2 lg:block">
-        <motion.svg
-          viewBox="0 0 800 800"
-          className="absolute inset-0 h-full w-full"
-          animate={reduceMotion ? undefined : { rotate: 360 }}
-          transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
-        >
-          <circle cx="400" cy="400" r="380" fill="none" stroke="#FFB347" strokeOpacity="0.16" />
-          <circle cx="400" cy="400" r="300" fill="none" stroke="#fff" strokeOpacity="0.08" strokeDasharray="3 10" />
-          <circle cx="780" cy="400" r="6" fill="#F3292C" />
-          <circle cx="400" cy="100" r="4" fill="#fff" fillOpacity="0.8" />
-        </motion.svg>
-        <motion.svg
-          viewBox="0 0 800 800"
-          className="absolute inset-0 h-full w-full"
-          animate={reduceMotion ? undefined : { rotate: -360 }}
-          transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-        >
-          <circle cx="400" cy="400" r="220" fill="none" stroke="#F3292C" strokeOpacity="0.18" />
-          <circle cx="400" cy="400" r="140" fill="none" stroke="#fff" strokeOpacity="0.07" />
-          <circle cx="620" cy="400" r="5" fill="#FF9B00" />
-          <circle cx="400" cy="540" r="3" fill="#fff" fillOpacity="0.7" />
-        </motion.svg>
-      </div>
-
-      {/* Floating particles */}
-      {particles.map((p, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full bg-white/70"
-          style={{ top: p.top, left: p.left, width: p.size, height: p.size }}
-          animate={reduceMotion ? { opacity: 0.4 } : { y: [0, -18, 0], opacity: [0.2, 0.9, 0.2] }}
-          transition={{ duration: 5 + (i % 3), repeat: Infinity, delay: p.delay, ease: "easeInOut" }}
-        />
-      ))}
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Decorative growth visual inside the card                           */
@@ -349,9 +265,9 @@ export default function Services({
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative isolate flex min-h-screen scroll-mt-24 items-center overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24 lg:px-10"
+      className="relative isolate scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24 lg:px-10"
     >
-      <ServicesBackground reduceMotion={reduceMotion} />
+      <HomeSectionBackdrop glow="red" position="top-left" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1380px]">
         <div
@@ -364,9 +280,8 @@ export default function Services({
           {/* Left: heading + service list */}
           <div>
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE }}
             >
               <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
@@ -499,9 +414,8 @@ export default function Services({
 
           {/* Right: detail card (shifted right with generous gap from list) */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
             className="flex items-center lg:justify-end"
           >
@@ -546,7 +460,7 @@ export default function Services({
         </div>
 
         {/* Closing prompt */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
           <p className="text-base text-white/70">
             Not sure which service fits your business? We will help you pick.
           </p>

@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import AnimatedFeatureCard from "@/components/ui/AnimatedFeatureCard";
+import HomeSectionBackdrop from "@/components/ui/HomeSectionBackdrop";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -718,14 +719,157 @@ function WhyChooseUsScrollLayout({
   );
 }
 
-export default function WhyChooseUs({
-  variant = "full",
+function WhyChooseUsInteractive({
+  reduceMotion,
 }: {
-  variant?: "full" | "compact";
+  reduceMotion: boolean;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const active = values[activeIndex] ?? values[0];
+
+  const select = (index: number, focus = false) => {
+    setActiveIndex(index);
+    if (focus) tabRefs.current[index]?.focus();
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const last = values.length - 1;
+    const keys: Record<string, number> = {
+      ArrowDown: activeIndex === last ? 0 : activeIndex + 1,
+      ArrowUp: activeIndex === 0 ? last : activeIndex - 1,
+      Home: 0,
+      End: last,
+    };
+    if (event.key in keys) {
+      event.preventDefault();
+      select(keys[event.key], true);
+    }
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <section
+        id="why-nextad"
+        aria-labelledby="why-nextad-heading"
+        className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
+      >
+        <HomeSectionBackdrop glow="orange" position="bottom-right" />
+
+        <div className="relative z-10 mx-auto w-full max-w-[1380px]">
+          <div className="grid items-center gap-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-28">
+            {/* Left: Heading + interactive list of all 5 principles */}
+            <div>
+              <Heading reduceMotion={reduceMotion} />
+
+              <div
+                role="tablist"
+                aria-label="Our five principles"
+                aria-orientation="vertical"
+                onKeyDown={onKeyDown}
+                className="mt-8 flex flex-col divide-y divide-white/10"
+              >
+                {values.map((value, index) => {
+                  const Icon = value.Icon;
+                  const isActive = index === activeIndex;
+                  return (
+                    <button
+                      key={value.title}
+                      ref={(el) => {
+                        tabRefs.current[index] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      id={`principle-tab-${index}`}
+                      aria-selected={isActive}
+                      aria-controls="principle-panel"
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => select(index)}
+                      className={`group flex w-full cursor-pointer items-center gap-4 px-2 py-3.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] ${
+                        isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                          isActive
+                            ? "border-[#FF9B00]/60 bg-[#FF9B00]/15 text-[#FF9B00]"
+                            : "border-white/15 bg-white/[0.03] text-white/55 group-hover:text-white"
+                        }`}
+                      >
+                        <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={`block font-[family-name:var(--font-playfair)] text-lg font-bold transition-colors ${
+                            isActive
+                              ? "text-white"
+                              : "text-white/60 group-hover:text-white/90"
+                          }`}
+                        >
+                          {value.title}
+                        </span>
+                        <span
+                          className={`mt-0.5 block text-xs transition-colors ${
+                            isActive ? "text-[#FF9B00]" : "text-white/40"
+                          }`}
+                        >
+                          {value.tag}
+                        </span>
+                      </span>
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
+                          isActive ? "bg-[#F3292C]" : "bg-transparent"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Link
+                href="/about-us"
+                className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#FF9B00] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
+              >
+                Know more about NextAd
+                <ArrowRight
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
+
+            {/* Right: One detail card that swaps on click/keyboard */}
+            <div className="flex items-center lg:justify-end">
+              <div
+                role="tabpanel"
+                id="principle-panel"
+                aria-labelledby={`principle-tab-${activeIndex}`}
+                className="w-full lg:ml-auto lg:max-w-[740px]"
+              >
+                <CardBody value={active} index={activeIndex} play={true} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </MotionConfig>
+  );
+}
+
+export default function WhyChooseUs({
+  variant = "interactive",
+}: {
+  variant?: "interactive" | "full" | "compact";
 }) {
   const reduceMotion = !!useReducedMotion();
   const desktop = useSyncExternalStore(subscribe, getDesktop, () => false);
   const scrollMode = variant === "full" && desktop && !reduceMotion;
+
+  if (variant === "interactive") {
+    return <WhyChooseUsInteractive reduceMotion={reduceMotion} />;
+  }
 
   /* ---------- Compact home overview: single-screen 4-pillar summary ---------- */
   if (variant === "compact") {

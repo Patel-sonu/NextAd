@@ -11,7 +11,6 @@ import { getPublishedFrontendServices } from "@/src/lib/services";
 
 const WhyChooseUs = dynamic(() => import("@/components/sections/WhyChooseUs"));
 const Process = dynamic(() => import("@/components/sections/Process"));
-const OwnerSection = dynamic(() => import("@/components/sections/OwnerSection"));
 const HomeBlogTeaser = dynamic(
   () => import("@/components/sections/HomeBlogTeaser"),
 );
@@ -50,9 +49,8 @@ export default async function Home() {
       <Services initialServices={publishedServices} />
       <WhyChooseUs />
       <Process />
-      <OwnerSection variant="strip" profile={ownerProfile} />
       <HomeBlogTeaser posts={publishedPosts} />
-      <ContactSection variant="compact" />
+      <ContactSection variant="compact" ownerProfile={ownerProfile} />
     </div>
   );
 }
