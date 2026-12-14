@@ -205,7 +205,7 @@ export function parseCMSBlogPost(value: Record<string, unknown>): CMSBlogPost {
     subcategory: asString(value.subcategory) || 'Agency Selection Guides',
     date: asString(value.date) || todayIsoDate(),
     readTime: asString(value.readTime) || '5 min read',
-    image: asString(value.image) || '/images/blog-strategy.jpg',
+    image: asString(value.image) || '/images/blog-strategy.webp',
     author: asString(value.author) || 'NextAd Team',
     authorUserId: asString(value.authorUserId),
     authorImage: asString(value.authorImage),

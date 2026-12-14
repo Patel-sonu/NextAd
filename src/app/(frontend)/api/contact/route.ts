@@ -1,0 +1,158 @@
+import config from '@payload-config'
+import { NextResponse } from 'next/server'
+import { getPayload } from 'payload'
+import { parseContactInquiry, type ContactInquiryExtraField } from '@/data/contactForm'
+import { getContactFormSettings } from '@/src/lib/inquiries'
+
+export const dynamic = 'force-dynamic'
+
+const RATE_WINDOW_MS = 10 * 60 * 1000
+const RATE_MAX_REQUESTS = 5
+const rateLimitMap = new Map<string, number[]>()
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for')
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim()
+    if (first) return first
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown'
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; retryAfterSeconds: number } {
+  const now = Date.now()
+  if (rateLimitMap.size > 1000) {
+    for (const [key, timestamps] of rateLimitMap.entries()) {
+      const fresh = timestamps.filter((t) => now - t < RATE_WINDOW_MS)
+      if (fresh.length === 0) rateLimitMap.delete(key)
+      else rateLimitMap.set(key, fresh)
+    }
+  }
+
+  const recent = (rateLimitMap.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS)
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    const oldest = recent[0] ?? now
+    const retryAfterSeconds = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - oldest)) / 1000))
+    return { allowed: false, retryAfterSeconds }
+  }
+
+  recent.push(now)
+  rateLimitMap.set(ip, recent)
+  return { allowed: true, retryAfterSeconds: 0 }
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export async function POST(request: Request) {
+  try {
+    const clientIp = getClientIp(request)
+    const rate = checkRateLimit(clientIp)
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again in a few minutes.' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rate.retryAfterSeconds) },
+        },
+      )
+    }
+
+    const body = (await request.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null
+
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid submission payload.' },
+        { status: 400 },
+      )
+    }
+
+    // Honeypot spam trap: bots filling the hidden `website` field receive a silent no-op success.
+    const honeypot = typeof body.website === 'string' ? body.website.trim() : ''
+    if (honeypot.length > 0) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: 'Strategy call request received!',
+        },
+        { status: 200 },
+      )
+    }
+
+    const name = typeof body.name === 'string' ? body.name.trim() : ''
+    const email = typeof body.email === 'string' ? body.email.trim() : ''
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
+    const company = typeof body.company === 'string' ? body.company.trim() : ''
+    const service = typeof body.service === 'string' ? body.service.trim() : ''
+    const message = typeof body.message === 'string' ? body.message.trim() : ''
+
+    if (!name || !email || !message) {
+      return NextResponse.json(
+        { error: 'Name, email, and message are required.' },
+        { status: 400 },
+      )
+    }
+
+    if (!EMAIL_REGEX.test(email) || name.length > 120 || email.length > 160 || message.length > 4000) {
+      return NextResponse.json(
+        { error: 'Please provide a valid name, email address, and message.' },
+        { status: 400 },
+      )
+    }
+
+    const formSettings = await getContactFormSettings()
+    const extraFields: ContactInquiryExtraField[] = []
+
+    for (const field of formSettings.customFields) {
+      if (!field.active) continue
+      const rawVal = body[field.name]
+      const val = typeof rawVal === 'string' ? rawVal.trim() : ''
+      if (field.required && !val) {
+        return NextResponse.json(
+          { error: `${field.label} is required.` },
+          { status: 400 },
+        )
+      }
+      if (val) {
+        extraFields.push({
+          name: field.name,
+          label: field.label,
+          value: val,
+        })
+      }
+    }
+
+    const payload = await getPayload({ config })
+    const created = await payload.create({
+      collection: 'contact-inquiries',
+      data: {
+        name,
+        email,
+        phone,
+        company,
+        service,
+        message,
+        extraFields,
+        status: 'new',
+        notes: '',
+      },
+      overrideAccess: true,
+    })
+
+    return NextResponse.json(
+      {
+        success: true,
+        inquiry: parseContactInquiry(created as unknown as Record<string, unknown>),
+        message: 'Strategy call request received!',
+      },
+      { status: 201 },
+    )
+  } catch {
+    return NextResponse.json(
+      { error: 'Could not submit your request. Please try again.' },
+      { status: 500 },
+    )
+  }
+}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -12,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import BlogCard from "@/components/ui/BlogCard";
+import SmartMediaImage from "@/components/ui/SmartMediaImage";
 import BlogAnimatedBackground from "@/components/sections/BlogAnimatedBackground";
 import {
   isDisplayableImage,
@@ -356,23 +356,15 @@ export default function BlogExplorer({
                       className="group flex items-start gap-3 rounded-xl p-1.5 transition-colors hover:bg-slate-50"
                     >
                       <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                        {isDisplayableImage(item.image) &&
-                          (item.image.startsWith("/images/") ? (
-                            <Image
-                              src={item.image}
-                              alt={item.title}
-                              fill
-                              sizes="64px"
-                              className="object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          ) : (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          ))}
+                        {isDisplayableImage(item.image) && (
+                          <SmartMediaImage
+                            src={item.image}
+                            alt={item.title}
+                            fill
+                            sizes="64px"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        )}
                       </div>
                       <div className="min-w-0">
                         <p className="line-clamp-2 text-xs font-semibold leading-snug text-[#071B3A] transition-colors group-hover:text-[#F3292C]">

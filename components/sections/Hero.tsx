@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { DEFAULT_HERO_CONTENT } from "@/src/lib/heroSection";
+import { useHeavyVisuals } from "@/src/lib/useHeavyVisuals";
 
 const OrbitingWordSystem = dynamic(
   () => import("@crazygl/hero-orbiting-word-system"),
@@ -29,6 +30,7 @@ export default function Hero({
   title?: string;
   description?: string;
 }) {
+  const showAmbientVisuals = useHeavyVisuals({ requireIdle: true });
 
   // Floating Text Data
   const floatingTexts = [
@@ -48,54 +50,60 @@ export default function Hero({
 
       {/* 1. Dark Grid Background */}
       <div className="absolute inset-0 z-0">
-        <PixelGridBackground
-          tileSize={34}
-          bgColor="#030814"
-          tileColor="#061024"
-          borderColor="#0A1936"
-        />
+        {showAmbientVisuals && (
+          <PixelGridBackground
+            tileSize={34}
+            bgColor="#030814"
+            tileColor="#061024"
+            borderColor="#0A1936"
+          />
+        )}
       </div>
 
       {/* 2. BIG ORBITING WORDS (Highlight & Bright) */}
       <div className="absolute inset-[-20%] z-10 pointer-events-none flex items-center justify-center">
         {/* Opacity 30% se badha kar 70% kar diya taaki sharp dikhe */}
-        <div className="w-full h-full relative pointer-events-auto opacity-70">
-          <Suspense fallback={null}>
-            <OrbitingWordSystem
-              heading=" "
-              subheading=" "
-              ctaLabel=""
-              orbitWords={orbitWords}
-              orbitSpeed={0.15}
-              orbitDirection="mixed"
-              transparent={true}
-              starfieldDensity={0}
-              orbitWordColor="#ffffff" // White highlight
-              orbitWordHoverColor="#F3292C"
-              bgColor="transparent"
-            />
-          </Suspense>
-        </div>
+        {showAmbientVisuals && (
+          <div className="w-full h-full relative pointer-events-auto opacity-70">
+            <Suspense fallback={null}>
+              <OrbitingWordSystem
+                heading=" "
+                subheading=" "
+                ctaLabel=""
+                orbitWords={orbitWords}
+                orbitSpeed={0.15}
+                orbitDirection="mixed"
+                transparent={true}
+                starfieldDensity={0}
+                orbitWordColor="#ffffff" // White highlight
+                orbitWordHoverColor="#F3292C"
+                bgColor="transparent"
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* 3. BIG MECHANICAL ORRERY (Highlighted) */}
       <div className="absolute inset-[-10%] z-15 pointer-events-none flex items-center justify-center opacity-60">
-        <div className="w-full h-full relative">
-          <Suspense fallback={null}>
-            <MechanicalOrrery
-              heading=" "
-              subheading=" "
-              orbitCount={6}
-              tilt={0.6}
-              ringColor="#FFB347" // Golden color ko aur bright kar diya
-              planetColor="#ffffff"
-              accentColor="#F3292C"
-              bgTop="transparent"
-              bgBottom="transparent"
-              speed={0.1}
-            />
-          </Suspense>
-        </div>
+        {showAmbientVisuals && (
+          <div className="w-full h-full relative">
+            <Suspense fallback={null}>
+              <MechanicalOrrery
+                heading=" "
+                subheading=" "
+                orbitCount={6}
+                tilt={0.6}
+                ringColor="#FFB347" // Golden color ko aur bright kar diya
+                planetColor="#ffffff"
+                accentColor="#F3292C"
+                bgTop="transparent"
+                bgBottom="transparent"
+                speed={0.1}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* 4. FLOATING TEXT (Highlighted & Sharp) */}

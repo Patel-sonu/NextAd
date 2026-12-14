@@ -46,8 +46,8 @@ export const defaultPortfolioItems: PortfolioItem[] = [
     metricValue: '3.4x Growth',
     summary:
       'Rebuilt local SEO, Google Ads search structure, and WhatsApp routing to turn local searches into booked patient consultations.',
-    image: '/images/blog-seo.jpg',
-    gallery: ['/images/blog-seo.jpg', '/images/blog-strategy.jpg'],
+    image: '/images/blog-seo.webp',
+    gallery: ['/images/blog-seo.webp', '/images/blog-strategy.webp'],
     challenge:
       'Patients searching for specialty treatments were finding aggregator directories instead of the clinic, while paid search clicks went to slow generic pages with no WhatsApp booking path.',
     solution:
@@ -102,8 +102,8 @@ export const defaultPortfolioItems: PortfolioItem[] = [
     metricValue: '42% Lower CPL',
     summary:
       'Paired hook-driven video reels with segmented Meta lead qualification and dedicated landing pages to drive verified site visits.',
-    image: '/images/blog-ads.jpg',
-    gallery: ['/images/blog-ads.jpg', '/images/blog-strategy.jpg'],
+    image: '/images/blog-ads.webp',
+    gallery: ['/images/blog-ads.webp', '/images/blog-strategy.webp'],
     challenge:
       'Standard Facebook lead forms were generating high volume but low buyer intent, forcing the sales team to spend hours calling unresponsive contacts.',
     solution:
@@ -155,8 +155,8 @@ export const defaultPortfolioItems: PortfolioItem[] = [
     metricValue: 'Consistent ROAS',
     summary:
       'Structured weekly creative sprints and retargeting flows to move beyond random post boosting into predictable online sales.',
-    image: '/images/blog-strategy.jpg',
-    gallery: ['/images/blog-strategy.jpg', '/images/blog-ads.jpg'],
+    image: '/images/blog-strategy.webp',
+    gallery: ['/images/blog-strategy.webp', '/images/blog-ads.webp'],
     challenge:
       'Boosting Instagram posts created unpredictable spikes in engagement without sustainable order volume or clear visibility into profitable SKUs.',
     solution:

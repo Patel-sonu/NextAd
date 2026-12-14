@@ -138,7 +138,7 @@ export function parseCMSPortfolioItem(
     metricLabel: asString(value.metricLabel) || 'Key Outcome',
     metricValue: asString(value.metricValue),
     summary: asString(value.summary),
-    image: asString(value.image) || '/images/blog-strategy.jpg',
+    image: asString(value.image) || '/images/blog-strategy.webp',
     gallery: asStringArray(value.gallery),
     challenge: asString(value.challenge),
     solution: asString(value.solution),

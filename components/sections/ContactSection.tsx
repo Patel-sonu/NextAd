@@ -440,7 +440,21 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="flex flex-1 flex-col space-y-6">
+              <form onSubmit={handleSubmit} className="relative flex flex-1 flex-col space-y-6">
+                {/* Spam honeypot (hidden from users and screen readers) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
                 {/* Name & Email */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>

@@ -158,7 +158,7 @@ export const posts: BlogPost[] = [
     subcategory: "Agency Selection Guides",
     date: "2026-11-24",
     readTime: "7 min read",
-    image: "/images/blog-strategy.jpg",
+    image: "/images/blog-strategy.webp",
     author: "NextAd Team",
     metaTitle: "How to Choose the Right Digital Marketing Agency in India | NextAd",
     metaDescription:
@@ -196,7 +196,7 @@ export const posts: BlogPost[] = [
     subcategory: "SEO Services",
     date: "2026-11-12",
     readTime: "6 min read",
-    image: "/images/blog-seo.jpg",
+    image: "/images/blog-seo.webp",
     author: "NextAd Team",
     metaTitle: "Professional SEO Services in Indore for Business Growth | NextAd",
     metaDescription:
@@ -234,7 +234,7 @@ export const posts: BlogPost[] = [
     subcategory: "Google Ads & PPC",
     date: "2026-10-22",
     readTime: "5 min read",
-    image: "/images/blog-ads.jpg",
+    image: "/images/blog-ads.webp",
     author: "NextAd Team",
     metaTitle: "How to Plan a Google Ads Budget & Lower CPA | NextAd Indore",
     metaDescription:

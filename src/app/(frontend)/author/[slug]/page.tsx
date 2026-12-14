@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ChevronRight, UserRound } from 'lucide-react'
 import BlogCard from '@/components/ui/BlogCard'
+import SmartMediaImage from '@/components/ui/SmartMediaImage'
 import { isDisplayableImage } from '@/data/cmsBlog'
 import { getPublicAuthorBySlugOrId } from '@/src/lib/authors'
 import { getPublishedBlogPostsByAuthor } from '@/src/lib/blogPosts'
@@ -105,13 +106,15 @@ export default async function AuthorProfilePage({ params }: Props) {
 
           <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm sm:p-10">
             <div className="flex flex-col gap-7 sm:flex-row sm:items-center">
-              <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-[#071B3A] text-3xl font-bold text-white shadow-md sm:h-36 sm:w-36">
+              <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-[#071B3A] text-3xl font-bold text-white shadow-md sm:h-36 sm:w-36">
                 {hasAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SmartMediaImage
                     src={author.avatar}
                     alt={author.name}
-                    className="h-full w-full object-cover"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 112px, 144px"
+                    className="object-cover"
                   />
                 ) : (
                   <UserRound size={48} aria-hidden="true" />
