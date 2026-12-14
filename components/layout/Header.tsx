@@ -1,0 +1,202 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { Menu, X, MessageCircle, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import NextAdLogo from "@/components/ui/NextAdLogo";
+import { services } from "@/data/services";
+import { siteConfig } from "@/src/lib/siteConfig";
+
+const links = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about-us" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact-us" },
+];
+
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <header className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-5xl">
+      <div className="flex items-center justify-between rounded-full border border-white/20 bg-[#0A1329]/90 px-5 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.8)] backdrop-blur-xl">
+        <Link
+          href="/"
+          className="transition-opacity hover:opacity-90 flex items-center"
+          aria-label="NextAd — Grow Beyond Limits"
+          onClick={() => setMenuOpen(false)}
+        >
+          <NextAdLogo variant="dark" compact />
+        </Link>
+
+        {/* Desktop Nav Links (Center) */}
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+          {links.slice(0, 2).map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              className="text-sm font-semibold text-white/80 transition-colors duration-200 hover:text-white"
+            >
+              {link.label}
+            </Link>
+          ))}
+
+          {/* Services Dropdown */}
+          <div ref={dropdownRef} className="relative">
+            <button
+              onClick={() => setServicesOpen((prev) => !prev)}
+              onMouseEnter={() => setServicesOpen(true)}
+              className="flex items-center gap-1 text-sm font-semibold text-white/80 transition-colors duration-200 hover:text-white"
+            >
+              Services
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-200 ${servicesOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {servicesOpen && (
+              <div
+                onMouseLeave={() => setServicesOpen(false)}
+                className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 rounded-2xl border border-white/15 bg-[#071B3A]/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.5)] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
+              >
+                {services.map((service) => {
+                  const Icon = service.icon;
+                  return (
+                    <Link
+                      key={service.id}
+                      href={service.href}
+                      onClick={() => setServicesOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-white/80 transition-all duration-200 hover:bg-white/10 hover:text-white group"
+                    >
+                      <Icon size={16} className="text-[#F3292C] group-hover:text-[#FF9B00] transition-colors shrink-0" />
+                      {service.title}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {links.slice(2).map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              className="text-sm font-semibold text-white/80 transition-colors duration-200 hover:text-white"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* WhatsApp Icon Button (Right) */}
+        <div className="flex items-center gap-3">
+          {siteConfig.whatsappNumber && (
+            <Link
+              href={siteConfig.whatsappUrl(
+                "Hi NextAd, I would like to discuss a growth plan.",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Contact NextAd on WhatsApp"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_0_15px_rgba(37,211,102,0.4)] transition-all duration-300 hover:scale-110 active:scale-95"
+            >
+              <MessageCircle className="h-5 w-5 fill-current" />
+            </Link>
+          )}
+
+          {/* Mobile hamburger menu toggle */}
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 md:hidden"
+          >
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {menuOpen ? (
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          className="mt-3 overflow-hidden rounded-2xl border border-white/15 bg-[#071B3A]/95 p-4 shadow-2xl backdrop-blur-xl md:hidden"
+        >
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              Home
+            </Link>
+            <Link
+              href="/about-us"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              About
+            </Link>
+
+            {/* Mobile Services Section */}
+            <div className="rounded-xl px-4 py-2.5">
+              <span className="text-base font-semibold text-white/90">Services</span>
+              <div className="mt-2 ml-2 flex flex-col gap-1 border-l border-white/10 pl-3">
+                {services.map((service) => (
+                  <Link
+                    key={service.id}
+                    href={service.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="text-sm text-white/70 py-1.5 hover:text-white transition-colors"
+                  >
+                    {service.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <Link
+              href="/portfolio"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              Portfolio
+            </Link>
+            <Link
+              href="/blog"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              Blog
+            </Link>
+            <Link
+              href="/contact-us"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              Contact
+            </Link>
+          </div>
+        </nav>
+      ) : null}
+    </header>
+  );
+}
