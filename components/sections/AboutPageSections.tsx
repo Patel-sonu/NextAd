@@ -16,6 +16,7 @@ import {
 import {
   ArrowRight,
   Check,
+  ChevronRight,
   Compass,
   FileText,
   MapPin,
@@ -175,6 +176,19 @@ export function AboutHero() {
       {showWave && <ThreeParticleWave reduce={reduce} active={inView} />}
 
       <div className="relative z-10 mx-auto w-full max-w-[1380px]">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex flex-wrap items-center gap-2 text-xs text-white/55 sm:text-sm"
+        >
+          <Link href="/" className="transition-colors hover:text-white">
+            Home
+          </Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page" className="font-medium text-white/90">
+            About Us
+          </span>
+        </nav>
+
         <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12 lg:gap-10">
           {/* Left: editorial headline & story */}
           <div className="lg:col-span-7">
@@ -185,7 +199,9 @@ export function AboutHero() {
               className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm"
             >
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+                {!reduce && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+                )}
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
               </span>
               <span className="text-[#FF9B00]">About NextAd</span>

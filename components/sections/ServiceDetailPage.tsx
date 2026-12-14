@@ -9,6 +9,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import {
+  getRelatedPostsForService,
+  getRelatedServicesForService,
+} from "@/data/seoLinks";
 import { services } from "@/data/services";
 import { serviceDetails } from "@/data/serviceDetails";
 
@@ -704,6 +708,153 @@ export default function ServiceDetailPage({
                 </p>
               </motion.details>
             ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Link
+              href="/faq"
+              className="inline-flex items-center gap-2 text-sm font-semibold transition-colors hover:text-white"
+              style={{ color: detail.accent }}
+            >
+              Read all digital marketing FAQs
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        {/* Related Services & Related Blog Posts (SEO Silo) */}
+        <section
+          aria-labelledby="related-services-heading"
+          className="pt-20 sm:pt-24"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p
+                className="text-xs font-bold uppercase tracking-[0.18em]"
+                style={{ color: detail.accent }}
+              >
+                Continue Exploring
+              </p>
+              <h2
+                id="related-services-heading"
+                className="mt-2 font-[family-name:var(--font-playfair)] text-2xl font-bold text-white sm:text-3xl"
+              >
+                Related Services
+              </h2>
+            </div>
+            <Link
+              href="/services"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white"
+            >
+              View all services
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {getRelatedServicesForService(serviceId, 3).map((rel) => (
+              <Link
+                key={rel.id}
+                href={rel.href}
+                className="group rounded-2xl border border-white/10 p-6 transition-colors hover:border-white/30"
+                style={{ backgroundColor: `${detail.surface}B0` }}
+              >
+                <h3 className="font-[family-name:var(--font-playfair)] text-lg font-bold text-white group-hover:text-[#FF9B00]">
+                  {rel.anchorText}
+                </h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/65">
+                  {rel.description}
+                </p>
+                <span
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold"
+                  style={{ color: detail.accent }}
+                >
+                  Explore service
+                  <ArrowRight
+                    size={13}
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="service-related-articles-heading"
+          className="pt-14 sm:pt-16"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2
+              id="service-related-articles-heading"
+              className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-white sm:text-3xl"
+            >
+              Related Articles
+            </h2>
+            <Link
+              href="/blog"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white"
+            >
+              Read all articles
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {getRelatedPostsForService(serviceId, undefined, 2).map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="group rounded-2xl border border-white/10 p-6 transition-colors hover:border-white/30"
+                style={{ backgroundColor: `${detail.surface}90` }}
+              >
+                <span
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: detail.accent }}
+                >
+                  {post.category}
+                </span>
+                <h3 className="mt-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-white group-hover:text-[#FF9B00]">
+                  {post.title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-sm text-white/65">
+                  {post.excerpt}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="service-cta-heading"
+          className="mt-16 rounded-3xl border border-white/15 p-7 text-center sm:p-10"
+          style={{
+            background: `linear-gradient(135deg, ${detail.surface}, ${detail.background})`,
+          }}
+        >
+          <h2
+            id="service-cta-heading"
+            className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-white sm:text-3xl"
+          >
+            Ready to discuss {detail.title}?
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+            Book a free strategy call to review your current digital presence
+            and plan your next steps.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/contact-us"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#F3292C] to-[#E01E21] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_35px_rgba(243,41,44,0.25)] transition-transform hover:-translate-y-0.5"
+            >
+              Book a free strategy call
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white/90 transition-colors hover:bg-white/10"
+            >
+              View all services
+            </Link>
           </div>
         </section>
 

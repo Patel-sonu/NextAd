@@ -4,6 +4,10 @@ import Link from 'next/link'
 import { ArrowRight, Check, ChevronRight } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type { CMSService } from '@/data/cmsService'
+import {
+  getRelatedPostsForService,
+  getRelatedServicesForService,
+} from '@/data/seoLinks'
 
 export type ServicePreviewField =
   | 'title'
@@ -86,7 +90,38 @@ export default function CMSServicePage({
 
           {!!outcomes.length && <section className="mt-24 grid gap-8 rounded-2xl border p-7 sm:mt-32 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center" style={{ borderColor: `${accent}35`, background: `linear-gradient(135deg, ${surface}, ${background})` }}><h2 className="font-[family-name:var(--font-playfair)] text-3xl font-bold">Useful outcomes, clearly measured.</h2><ul className="space-y-4">{service.outcomes.map((outcome, index) => outcome ? <li key={`${outcome}-${index}`} className="flex gap-3 text-sm leading-relaxed text-white/80"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${accent}25`, color: accent }}><Check size={14} aria-hidden="true" /></span><span {...editable('outcome', index)}>{outcome}</span></li> : null)}</ul></section>}
 
-          {!!faqs.length && <section className="mx-auto max-w-4xl pt-24 sm:pt-32"><header className="text-center"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Common questions</p><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold sm:text-4xl">Before we get started</h2></header><div className="mt-8 space-y-3">{service.faqs.map((faq, index) => faq.question || faq.answer ? <details key={`${faq.question}-${index}`} className="rounded-xl border px-5 py-4" style={{ borderColor: `${accent}30`, backgroundColor: surface }}><summary {...editable('faqQuestion', index)} className="cursor-pointer font-semibold">{faq.question}</summary>{faq.answer && <p {...editable('faqAnswer', index)} className="pt-3 text-sm leading-relaxed text-white/65">{faq.answer}</p>}</details> : null)}</div></section>}
+          {!!faqs.length && <section className="mx-auto max-w-4xl pt-24 sm:pt-32"><header className="text-center"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Common questions</p><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold sm:text-4xl">Before we get started</h2></header><div className="mt-8 space-y-3">{service.faqs.map((faq, index) => faq.question || faq.answer ? <details key={`${faq.question}-${index}`} className="rounded-xl border px-5 py-4" style={{ borderColor: `${accent}30`, backgroundColor: surface }}><summary {...editable('faqQuestion', index)} className="cursor-pointer font-semibold">{faq.question}</summary>{faq.answer && <p {...editable('faqAnswer', index)} className="pt-3 text-sm leading-relaxed text-white/65">{faq.answer}</p>}</details> : null)}</div><div className="mt-6 text-center"><Link href="/faq" className="inline-flex items-center gap-2 text-sm font-semibold hover:text-white" style={{ color: accent }}>Read all digital marketing FAQs <ArrowRight size={15} aria-hidden="true" /></Link></div></section>}
+
+          <section aria-labelledby="cms-related-services-heading" className="pt-20 sm:pt-24">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 id="cms-related-services-heading" className="font-[family-name:var(--font-playfair)] text-2xl font-bold sm:text-3xl">Related Services</h2>
+              <Link href="/services" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/80 hover:text-white">View all services <ArrowRight size={15} aria-hidden="true" /></Link>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {getRelatedServicesForService(String(service.slug || service.id), 3).map((rel) => (
+                <Link key={rel.id} href={rel.href} className="group rounded-xl border p-5 transition-colors hover:border-white/35" style={{ borderColor: `${accent}30`, backgroundColor: surface }}>
+                  <h3 className="font-[family-name:var(--font-playfair)] text-lg font-bold text-white group-hover:text-[#FF9B00]">{rel.anchorText}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-white/65">{rel.description}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="cms-related-articles-heading" className="pt-14 sm:pt-16">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <h2 id="cms-related-articles-heading" className="font-[family-name:var(--font-playfair)] text-2xl font-bold sm:text-3xl">Related Articles</h2>
+              <Link href="/blog" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/80 hover:text-white">Read all articles <ArrowRight size={15} aria-hidden="true" /></Link>
+            </div>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {getRelatedPostsForService(service.slug || service.category, undefined, 2).map((post) => (
+                <Link key={post.slug} href={`/blog/${post.slug}`} className="group rounded-xl border p-5 transition-colors hover:border-white/35" style={{ borderColor: `${accent}25`, backgroundColor: surface }}>
+                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: accent }}>{post.category}</span>
+                  <h3 className="mt-2 font-[family-name:var(--font-playfair)] text-lg font-bold text-white group-hover:text-[#FF9B00]">{post.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-sm text-white/65">{post.excerpt}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
     </main>

@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import BlogExplorer from "@/components/sections/BlogExplorer";
+import JsonLd from "@/components/ui/JsonLd";
 import {
   getActiveBlogCategoryGroups,
   getPublishedBlogPosts,
 } from "@/src/lib/blogPosts";
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from "@/src/lib/seo";
 
 export const revalidate = 300;
 
@@ -32,11 +37,19 @@ export default async function BlogPage({
     getActiveBlogCategoryGroups(),
   ]);
 
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+  ]);
+
   return (
-    <BlogExplorer
-      posts={posts}
-      categoryGroups={categoryGroups}
-      initialCategory={resolvedParams?.category}
-    />
+    <>
+      <JsonLd data={breadcrumbJsonLd} />
+      <BlogExplorer
+        posts={posts}
+        categoryGroups={categoryGroups}
+        initialCategory={resolvedParams?.category}
+      />
+    </>
   );
 }

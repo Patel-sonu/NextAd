@@ -24,12 +24,14 @@ const mapsUrl =
   process.env.NEXT_PUBLIC_MAPS_URL ||
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressDisplay)}`;
 
-// TODO: Add your real LinkedIn / Instagram / Facebook URLs when ready (empty URLs stay hidden in Footer).
+// TODO: Add your real LinkedIn / Instagram / Facebook URLs and openingHours when ready (empty values stay hidden).
 const social = {
   linkedin: (process.env.NEXT_PUBLIC_LINKEDIN_URL || "").trim(),
   instagram: (process.env.NEXT_PUBLIC_INSTAGRAM_URL || "").trim(),
   facebook: (process.env.NEXT_PUBLIC_FACEBOOK_URL || "").trim(),
 };
+// TODO: Set NEXT_PUBLIC_OPENING_HOURS (e.g. "Mo-Sa 10:00-19:00") when confirmed.
+const openingHours = (process.env.NEXT_PUBLIC_OPENING_HOURS || "").trim();
 
 const normalizedPhoneDigits = rawPhone.replace(/[^\d+]/g, "");
 
@@ -41,6 +43,7 @@ export const siteConfig = {
   phoneDisplay: rawPhone.trim(),
   phoneHref: normalizedPhoneDigits ? `tel:${normalizedPhoneDigits}` : "",
   whatsappNumber: rawWhatsapp,
+  openingHours,
   whatsappUrl(prefillText?: string): string {
     const base = rawWhatsapp
       ? `https://wa.me/${rawWhatsapp}`

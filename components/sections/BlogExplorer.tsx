@@ -177,6 +177,19 @@ export default function BlogExplorer({
         ref={topRef}
         className="relative z-10 mx-auto max-w-[1600px] scroll-mt-28 px-6 sm:px-8 lg:px-10"
       >
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-2 text-xs text-white/55 sm:text-sm"
+        >
+          <Link href="/" className="transition-colors hover:text-white">
+            Home
+          </Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page" className="font-medium text-white/90">
+            Blog
+          </span>
+        </nav>
+
         {/* Top Heading matching reference screenshot */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>

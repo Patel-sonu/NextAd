@@ -6,15 +6,20 @@ import {
   ScrollThread,
   ValuesSection,
 } from "@/components/sections/AboutPageSections";
+import JsonLd from "@/components/ui/JsonLd";
 import { getOwnerProfile } from "@/src/lib/ownerProfile";
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from "@/src/lib/seo";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About NextAd — Digital Marketing Agency Indore",
   description:
-    "Learn about NextAd — Grow Beyond Limits. A growth-focused digital marketing company in Indore delivering clear strategy, relevant creative, and accountable reporting.",
+    "Learn about NextAd in Indore: our clear strategy, relevant creative, and accountable reporting approach. Meet our founder and explore how we work.",
   path: "/about-us",
   keywords: [
     ...DEFAULT_SEO_KEYWORDS,
@@ -25,9 +30,14 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function AboutPage() {
   const ownerProfile = await getOwnerProfile();
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "About Us", path: "/about-us" },
+  ]);
 
   return (
     <div className="bg-[#030814] text-white selection:bg-[#F3292C] selection:text-white">
+      <JsonLd data={breadcrumbJsonLd} />
       <ScrollThread />
       <AboutHero />
       <GapSection />

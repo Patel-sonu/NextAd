@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import ContactSection from "@/components/sections/ContactSection";
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
+import JsonLd from "@/components/ui/JsonLd";
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from "@/src/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact NextAd — Book a Free Strategy Call",
@@ -15,5 +20,15 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function ContactPage() {
-  return <ContactSection isPage />;
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Contact", path: "/contact-us" },
+  ]);
+
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd} />
+      <ContactSection isPage />
+    </>
+  );
 }

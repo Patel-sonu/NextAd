@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, HelpCircle } from "lucide-react";
 import FaqExplorer from "@/components/sections/FaqExplorer";
 import JsonLd from "@/components/ui/JsonLd";
 import { activeFaqCategories, faqItems } from "@/data/faq";
@@ -12,7 +13,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Digital Marketing FAQs — Indore",
   description:
-    "Answers about SEO, Google Ads, Meta Ads, digital marketing agency selection, lead generation, timelines, and NextAd services in Indore.",
+    "Clear answers about NextAd SEO, Google Ads, Meta Ads, lead generation, creative content, and honest reporting in Indore. Read FAQs or book a call.",
   path: "/faq",
   keywords: [
     ...DEFAULT_SEO_KEYWORDS,
@@ -46,6 +47,19 @@ export default function FAQPage() {
       <JsonLd data={faqJsonLd} />
 
       <div className="mx-auto max-w-[1380px] px-6 sm:px-8 lg:px-10">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex flex-wrap items-center justify-center gap-2 text-xs text-white/55 sm:text-sm"
+        >
+          <Link href="/" className="transition-colors hover:text-white">
+            Home
+          </Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page" className="font-medium text-white/90">
+            FAQ
+          </span>
+        </nav>
+
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-[#FF9B00] backdrop-blur-md">
             <HelpCircle size={14} aria-hidden="true" /> Clear Answers

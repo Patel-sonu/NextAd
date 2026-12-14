@@ -80,9 +80,9 @@ export default function Footer() {
 
           {/* Column 2: Quick Links (Spans 2 columns) */}
           <div className="lg:col-span-2">
-            <h4 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
+            <h2 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
               Company
-            </h4>
+            </h2>
             <ul className="space-y-4">
               {[
                 { label: "Home", href: "/" },
@@ -108,11 +108,11 @@ export default function Footer() {
 
           {/* Column 3: All Services (Spans 3 columns) */}
           <div className="lg:col-span-3">
-            <h4 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
+            <h2 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
               Our Expertise
-            </h4>
+            </h2>
             <ul className="space-y-4">
-              {services.slice(0, 6).map((service) => (
+              {services.map((service) => (
                 <li key={service.id}>
                   <Link
                     href={service.href}
@@ -128,9 +128,9 @@ export default function Footer() {
 
           {/* Column 4: Contact / CTA (Spans 3 columns) */}
           <div className="lg:col-span-3">
-            <h4 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
+            <h2 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
               Let&apos;s Talk
-            </h4>
+            </h2>
             <p className="mb-6 text-sm leading-relaxed text-white/50">
               {siteConfig.address.display}
               <br />
@@ -165,14 +165,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/40 md:flex-row">
           <p>© 2026 {siteConfig.name}. {siteConfig.tagline}</p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="transition-colors hover:text-white">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="transition-colors hover:text-white">
-              Terms of Service
-            </Link>
-          </div>
+          <p>{siteConfig.address.display}</p>
         </div>
       </div>
     </footer>

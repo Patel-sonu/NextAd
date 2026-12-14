@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import ServicesCatalog from "@/components/sections/ServicesCatalog";
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
+import JsonLd from "@/components/ui/JsonLd";
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from "@/src/lib/seo";
 import { getPublishedFrontendServices } from "@/src/lib/services";
 
 export const revalidate = 300;
@@ -19,5 +24,15 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function ServicesPage() {
   const services = await getPublishedFrontendServices();
-  return <ServicesCatalog services={services} />;
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Services", path: "/services" },
+  ]);
+
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd} />
+      <ServicesCatalog services={services} />
+    </>
+  );
 }

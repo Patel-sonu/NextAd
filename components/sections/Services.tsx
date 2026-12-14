@@ -349,7 +349,7 @@ export default function Services({
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative isolate flex min-h-screen scroll-mt-24 items-center overflow-hidden bg-[#030814] px-6 py-24 sm:px-8 sm:py-28 lg:px-10"
+      className="relative isolate flex min-h-screen scroll-mt-24 items-center overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24 lg:px-10"
     >
       <ServicesBackground reduceMotion={reduceMotion} />
 

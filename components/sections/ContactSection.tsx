@@ -6,6 +6,9 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   CheckCircle2,
+  ChevronRight,
+  Clock,
+  HelpCircle,
   Loader2,
   Mail,
   MapPin,
@@ -255,6 +258,21 @@ export default function ContactSection({
       <ContactSpecialBackground reduceMotion={reduceMotion} />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-8 lg:px-10">
+        {isPage && (
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-8 flex flex-wrap items-center gap-2 text-xs text-white/55 sm:text-sm"
+          >
+            <Link href="/" className="transition-colors hover:text-white">
+              Home
+            </Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page" className="font-medium text-white/90">
+              Contact
+            </span>
+          </nav>
+        )}
+
         <div className="grid grid-cols-1 items-stretch gap-14 lg:grid-cols-2 lg:gap-24 xl:gap-32">
           {/* LEFT COLUMN: Agency pitch & clickable direct routes */}
           <motion.div
@@ -385,6 +403,48 @@ export default function ContactSection({
                   className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2DD4BF]"
                 />
               </a>
+
+              {siteConfig.openingHours && (
+                <div className="flex items-center gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                    <Clock size={22} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-semibold text-white/60">
+                      Hours
+                    </span>
+                    <p className="text-base font-bold text-white">
+                      {siteConfig.openingHours}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {isPage && (
+                <Link
+                  href="/faq"
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF9B00]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FF9B00]/20 text-[#FF9B00]">
+                      <HelpCircle size={22} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <span className="block text-xs font-semibold text-white/60">
+                        Have questions first?
+                      </span>
+                      <p className="text-base font-bold text-white transition-colors group-hover:text-[#FF9B00]">
+                        Read Frequently Asked Questions
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF9B00]"
+                  />
+                </Link>
+              )}
             </div>
 
             {/* Brand Promise Pillars */}

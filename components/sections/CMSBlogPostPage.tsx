@@ -20,6 +20,7 @@ import {
   blogCategoryGroups as defaultCategoryGroups,
   type BlogPost,
 } from '@/data/posts'
+import { getRelatedServicesForPost } from '@/data/seoLinks'
 import { uploadBlogImageToMedia } from '@/src/components/admin/imageUpload'
 
 export type BlogPreviewField =
@@ -240,7 +241,19 @@ export default function CMSBlogPostPage({
               />
 
               <p className="na-blog-byline mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                <span>Published on {formattedDate} by</span>
+                <span>Published on {formattedDate}</span>
+                {post.updatedAt &&
+                  post.updatedAt.slice(0, 10) !== (post.date || '').slice(0, 10) && (
+                    <span>
+                      • Updated on{' '}
+                      {new Date(post.updatedAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </span>
+                  )}
+                <span>by</span>
                 {isEditable ? (
                   <EditableText
                     as="span"
@@ -669,6 +682,34 @@ export default function CMSBlogPostPage({
                       ))}
                     </div>
                   </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="na-blog-sidebar-card rounded-2xl border border-slate-200 bg-white p-6 text-[#071B3A] shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-[family-name:var(--font-playfair)] text-lg font-bold text-[#071B3A]">
+                  Related Services
+                </h2>
+                <Link
+                  href="/services"
+                  onClick={isEditable ? (e) => e.preventDefault() : undefined}
+                  className="text-xs font-semibold text-[#F3292C] hover:underline"
+                >
+                  All Services
+                </Link>
+              </div>
+              <div className="mt-3.5 space-y-2.5">
+                {getRelatedServicesForPost(post, 3).map((svc) => (
+                  <Link
+                    key={svc.id}
+                    href={svc.href}
+                    onClick={isEditable ? (e) => e.preventDefault() : undefined}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-[#071B3A] transition-colors hover:border-[#F3292C]/50 hover:text-[#F3292C]"
+                  >
+                    <span>{svc.anchorText}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
                 ))}
               </div>
             </div>

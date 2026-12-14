@@ -628,15 +628,11 @@ function SimpleCard({ value, index }: { value: Value; index: number }) {
   );
 }
 
-export default function WhyChooseUs({
-  variant = "full",
+function WhyChooseUsScrollLayout({
+  reduceMotion,
 }: {
-  variant?: "full" | "compact";
+  reduceMotion: boolean;
 }) {
-  const reduceMotion = !!useReducedMotion();
-  const desktop = useSyncExternalStore(subscribe, getDesktop, () => false);
-  const scrollMode = variant === "full" && desktop && !reduceMotion;
-
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -660,6 +656,76 @@ export default function WhyChooseUs({
     const progress = (index / (N - 1)) * 0.9;
     window.scrollTo({ top: top + progress * distance + 2, behavior: "smooth" });
   };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <section
+        id="why-nextad"
+        ref={sectionRef}
+        aria-labelledby="why-nextad-heading"
+        className="relative border-t border-white/10 bg-[#030814]"
+        style={{ height: `${N * 90}vh` }}
+      >
+        <div className="sticky top-0 h-screen overflow-hidden">
+          <Background q={q} />
+
+          <div className="relative z-10 mx-auto flex h-full max-w-[1380px] items-center px-6 pb-6 pt-20 lg:px-10 xl:pb-8 xl:pt-24">
+            <div className="grid w-full items-center gap-12 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[370px_minmax(0,1fr)] xl:gap-28">
+              {/* Left: heading + list with progress rail */}
+              <div>
+                <Heading reduceMotion={reduceMotion} />
+
+                <div className="relative mt-6">
+                  {/* Rail runs through the icon centers */}
+                  <div aria-hidden="true" className="absolute bottom-6 left-7 top-6 w-px bg-white/10">
+                    <motion.div
+                      style={{ scaleY: railFill }}
+                      className="h-full origin-top bg-gradient-to-b from-[#F3292C] to-[#FF9B00]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    {values.map((value, index) => (
+                      <ListRow
+                        key={value.title}
+                        value={value}
+                        isActive={index === active}
+                        onSelect={() => jumpTo(index)}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <Link
+                  href="/about-us"
+                  className="group mt-5 inline-flex items-center gap-2 pl-2 text-sm font-semibold text-[#FF9B00] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
+                >
+                  Know more about NextAd
+                  <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
+
+              {/* Right: overlapping cards (shifted right with generous gap from list) */}
+              <div className="relative h-[565px] w-full lg:ml-auto lg:max-w-[740px] xl:h-[580px]">
+                {values.map((value, index) => (
+                  <StackCard key={value.title} value={value} index={index} q={q} active={active} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </MotionConfig>
+  );
+}
+
+export default function WhyChooseUs({
+  variant = "full",
+}: {
+  variant?: "full" | "compact";
+}) {
+  const reduceMotion = !!useReducedMotion();
+  const desktop = useSyncExternalStore(subscribe, getDesktop, () => false);
+  const scrollMode = variant === "full" && desktop && !reduceMotion;
 
   /* ---------- Compact home overview: single-screen 4-pillar summary ---------- */
   if (variant === "compact") {
@@ -738,9 +804,13 @@ export default function WhyChooseUs({
         <section
           id="why-nextad"
           aria-labelledby="why-nextad-heading"
-          className="relative isolate overflow-hidden bg-[#030814] px-6 py-24 sm:px-8 sm:py-28"
+          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24"
         >
-          <Background q={q} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full bg-[#F3292C]/14 blur-[160px]" />
+            <div className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full bg-[#FF9B00]/10 blur-[160px]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
+          </div>
           <div className="relative z-10 mx-auto max-w-4xl">
             <Heading reduceMotion={reduceMotion} />
             <div className="mt-12 space-y-8">
@@ -762,63 +832,5 @@ export default function WhyChooseUs({
   }
 
   /* ---------- Scroll layout: sticky screen, cards overlap on scroll ---------- */
-  return (
-    <MotionConfig reducedMotion="user">
-      <section
-        id="why-nextad"
-        ref={sectionRef}
-        aria-labelledby="why-nextad-heading"
-        className="relative bg-[#030814]"
-        style={{ height: `${N * 90}vh` }}
-      >
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <Background q={q} />
-
-          <div className="relative z-10 mx-auto flex h-full max-w-[1380px] items-center px-6 pb-6 pt-20 lg:px-10 xl:pb-8 xl:pt-24">
-            <div className="grid w-full items-center gap-12 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[370px_minmax(0,1fr)] xl:gap-28">
-              {/* Left: heading + list with progress rail */}
-              <div>
-                <Heading reduceMotion={reduceMotion} />
-
-                <div className="relative mt-6">
-                  {/* Rail runs through the icon centers */}
-                  <div aria-hidden="true" className="absolute bottom-6 left-7 top-6 w-px bg-white/10">
-                    <motion.div
-                      style={{ scaleY: railFill }}
-                      className="h-full origin-top bg-gradient-to-b from-[#F3292C] to-[#FF9B00]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    {values.map((value, index) => (
-                      <ListRow
-                        key={value.title}
-                        value={value}
-                        isActive={index === active}
-                        onSelect={() => jumpTo(index)}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <Link
-                  href="/about-us"
-                  className="group mt-5 inline-flex items-center gap-2 pl-2 text-sm font-semibold text-[#FF9B00] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
-                >
-                  Know more about NextAd
-                  <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-
-              {/* Right: overlapping cards (shifted right with generous gap from list) */}
-              <div className="relative h-[565px] w-full lg:ml-auto lg:max-w-[740px] xl:h-[580px]">
-                {values.map((value, index) => (
-                  <StackCard key={value.title} value={value} index={index} q={q} active={active} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </MotionConfig>
-  );
+  return <WhyChooseUsScrollLayout reduceMotion={reduceMotion} />;
 }

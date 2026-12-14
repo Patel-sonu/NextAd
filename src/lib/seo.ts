@@ -130,7 +130,9 @@ export function getOrganizationJsonLd(): Record<string, unknown> {
     telephone: siteConfig.phoneDisplay || "TODO: +91-XXXXXXXXXX",
     address,
     areaServed: ["Indore", "Madhya Pradesh", "India"],
-    // TODO: Set NEXT_PUBLIC_LINKEDIN_URL / INSTAGRAM_URL / FACEBOOK_URL in .env to populate sameAs.
+    // TODO: Set NEXT_PUBLIC_OPENING_HOURS if you want business hours emitted in Schema.org.
+    ...(siteConfig.openingHours ? { openingHours: siteConfig.openingHours } : {}),
+    // TODO: Set NEXT_PUBLIC_LINKEDIN_URL / INSTAGRAM_URL / FACEBOOK_URL to populate sameAs.
     ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),
   };
 }

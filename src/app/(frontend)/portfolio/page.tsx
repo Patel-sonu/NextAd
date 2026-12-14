@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import PortfolioExplorer from '@/components/sections/PortfolioExplorer'
+import JsonLd from '@/components/ui/JsonLd'
 import { getPublishedPortfolioItems } from '@/src/lib/portfolio'
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from '@/src/lib/seo'
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from '@/src/lib/seo'
 
 export const revalidate = 300
 
@@ -19,5 +24,15 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function PortfolioPage() {
   const items = await getPublishedPortfolioItems()
-  return <PortfolioExplorer items={items} />
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Portfolio', path: '/portfolio' },
+  ])
+
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd} />
+      <PortfolioExplorer items={items} />
+    </>
+  )
 }
