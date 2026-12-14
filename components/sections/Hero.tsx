@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { DEFAULT_HERO_CONTENT } from "@/src/lib/heroSection";
+import { DEFAULT_HERO_CONTENT } from "@/src/lib/heroDefaults";
 import { useHeavyVisuals } from "@/src/lib/useHeavyVisuals";
 
 const OrbitingWordSystem = dynamic(

@@ -78,7 +78,7 @@ export default function BlogExplorer({
 
     void loadBlogs();
     return () => controller.abort();
-  }, []);
+  }, [passedPosts]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterSelection>(() => {
