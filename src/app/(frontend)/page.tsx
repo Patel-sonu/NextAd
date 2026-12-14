@@ -40,10 +40,10 @@ export default async function Home() {
       <Hero title={heroContent.title} description={heroContent.description} />
       <Marquee />
       <Services initialServices={publishedServices} />
-      <WhyChooseUs />
+      <WhyChooseUs variant="compact" />
       <Process />
-      <OwnerSection profile={ownerProfile} />
-      <ContactSection />
+      <OwnerSection variant="strip" profile={ownerProfile} />
+      <ContactSection variant="compact" />
     </div>
   );
 }

@@ -580,17 +580,22 @@ const subscribe = (cb: () => void) => {
 };
 const getDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
 
-function Heading() {
+function Heading({ reduceMotion = false }: { reduceMotion?: boolean }) {
   return (
     <div>
       <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+          {!reduceMotion && (
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+          )}
           <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
         </span>
         <span className="text-[#FF9B00]">Why NextAd</span>
       </p>
-      <h2 className="mt-4 font-[family-name:var(--font-playfair)] text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl xl:text-[42px]">
+      <h2
+        id="why-nextad-heading"
+        className="mt-4 font-[family-name:var(--font-playfair)] text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl xl:text-[42px]"
+      >
         Five principles behind every campaign.
       </h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">
@@ -600,6 +605,13 @@ function Heading() {
     </div>
   );
 }
+
+const COMPACT_HIGHLIGHTS = [
+  { label: "Clear direction", value: values[1] },
+  { label: "Relevant creative", value: values[2] },
+  { label: "Measurable progress", value: values[3] },
+  { label: "Local roots", value: values[4] },
+];
 
 function SimpleCard({ value, index }: { value: Value; index: number }) {
   const [play, setPlay] = useState(false);
@@ -616,10 +628,14 @@ function SimpleCard({ value, index }: { value: Value; index: number }) {
   );
 }
 
-export default function WhyChooseUs() {
+export default function WhyChooseUs({
+  variant = "full",
+}: {
+  variant?: "full" | "compact";
+}) {
   const reduceMotion = !!useReducedMotion();
   const desktop = useSyncExternalStore(subscribe, getDesktop, () => false);
-  const scrollMode = desktop && !reduceMotion;
+  const scrollMode = variant === "full" && desktop && !reduceMotion;
 
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -645,17 +661,88 @@ export default function WhyChooseUs() {
     window.scrollTo({ top: top + progress * distance + 2, behavior: "smooth" });
   };
 
+  /* ---------- Compact home overview: single-screen 4-pillar summary ---------- */
+  if (variant === "compact") {
+    return (
+      <MotionConfig reducedMotion="user">
+        <section
+          id="why-nextad"
+          aria-labelledby="why-nextad-heading"
+          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full bg-[#F3292C]/14 blur-[160px]" />
+            <div className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full bg-[#FF9B00]/10 blur-[160px]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-[1380px]">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <Heading reduceMotion={reduceMotion} />
+              <Link
+                href="/about-us"
+                className="group inline-flex w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-[#FF9B00] transition-colors hover:border-[#FF9B00]/50 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+              >
+                Know more about NextAd
+                <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {COMPACT_HIGHLIGHTS.map(({ label, value }, index) => {
+                const Icon = value.Icon;
+                return (
+                  <motion.div
+                    key={label}
+                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.55, delay: index * 0.06, ease: EASE }}
+                    className="rounded-2xl border border-white/10 bg-[#0B1530]/70 p-6 backdrop-blur-sm transition-colors hover:border-[#FF9B00]/35 sm:p-7"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3.5">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#FF9B00]">
+                          <Icon size={20} aria-hidden="true" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#FF9B00]">
+                            {value.tag}
+                          </p>
+                          <h3 className="mt-0.5 font-[family-name:var(--font-playfair)] text-xl font-bold text-white sm:text-2xl">
+                            {label}
+                          </h3>
+                        </div>
+                      </div>
+                      <span className="text-xs font-semibold text-white/35">
+                        0{index + 1}
+                      </span>
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
+                      {value.description}
+                    </p>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </MotionConfig>
+    );
+  }
+
   /* ---------- Simple layout: phones, tablets, reduced motion ---------- */
   if (!scrollMode) {
     return (
       <MotionConfig reducedMotion="user">
         <section
-          aria-label="Why choose NextAd"
+          id="why-nextad"
+          aria-labelledby="why-nextad-heading"
           className="relative isolate overflow-hidden bg-[#030814] px-6 py-24 sm:px-8 sm:py-28"
         >
           <Background q={q} />
           <div className="relative z-10 mx-auto max-w-4xl">
-            <Heading />
+            <Heading reduceMotion={reduceMotion} />
             <div className="mt-12 space-y-8">
               {values.map((value, index) => (
                 <SimpleCard key={value.title} value={value} index={index} />
@@ -678,8 +765,9 @@ export default function WhyChooseUs() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        id="why-nextad"
         ref={sectionRef}
-        aria-label="Why choose NextAd"
+        aria-labelledby="why-nextad-heading"
         className="relative bg-[#030814]"
         style={{ height: `${N * 90}vh` }}
       >
@@ -690,7 +778,7 @@ export default function WhyChooseUs() {
             <div className="grid w-full items-center gap-12 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[370px_minmax(0,1fr)] xl:gap-28">
               {/* Left: heading + list with progress rail */}
               <div>
-                <Heading />
+                <Heading reduceMotion={reduceMotion} />
 
                 <div className="relative mt-6">
                   {/* Rail runs through the icon centers */}

@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { DEFAULT_HERO_CONTENT } from "@/src/lib/heroDefaults";
 import { useHeavyVisuals } from "@/src/lib/useHeavyVisuals";
@@ -30,6 +30,7 @@ export default function Hero({
   title?: string;
   description?: string;
 }) {
+  const reduceMotion = !!useReducedMotion();
   const showAmbientVisuals = useHeavyVisuals({ requireIdle: true });
 
   // Floating Text Data
@@ -46,7 +47,11 @@ export default function Hero({
     "SEO\nSocial Media\nPPC\nContent\nAnalytics\nBranding\nStrategy\nGrowth\nLeads";
 
   return (
-    <section className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#030814] pt-28 pb-20 text-white sm:pt-36 sm:pb-24">
+    <section
+      id="hero"
+      aria-labelledby="hero-heading"
+      className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#030814] pt-28 pb-20 text-white sm:pt-36 sm:pb-24"
+    >
 
       {/* 1. Dark Grid Background */}
       <div className="absolute inset-0 z-0">
@@ -119,10 +124,14 @@ export default function Hero({
               right: item.right,
               bottom: item.bottom,
             }}
-            animate={{
-              y: [0, -20, 0],
-              opacity: [0.6, 1, 0.6], // Chamak badha di
-            }}
+            animate={
+              reduceMotion
+                ? undefined
+                : {
+                    y: [0, -20, 0],
+                    opacity: [0.6, 1, 0.6], // Chamak badha di
+                  }
+            }
             transition={{
               duration: 4,
               repeat: Infinity,
@@ -150,11 +159,16 @@ export default function Hero({
           className="flex flex-col items-center"
         >
           <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-wide text-white/80 backdrop-blur-sm pointer-events-auto">
-            <span className="flex h-2 w-2 rounded-full bg-[#F3292C] animate-ping" />
+            {!reduceMotion && (
+              <span className="flex h-2 w-2 rounded-full bg-[#F3292C] animate-ping" />
+            )}
             <span className="text-[#FF9B00]">NEXTAD</span> | GROW BEYOND LIMITS.
           </div>
 
-          <h1 className="font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl drop-shadow-2xl pointer-events-auto">
+          <h1
+            id="hero-heading"
+            className="font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl drop-shadow-2xl pointer-events-auto"
+          >
             {title}
           </h1>
 

@@ -371,7 +371,9 @@ export default function Services({
             >
               <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+                  {!reduceMotion && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+                  )}
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
                 </span>
                 <span className="text-[#FF9B00]">Our core services</span>
@@ -549,16 +551,14 @@ export default function Services({
             Not sure which service fits your business? We will help you pick.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            {hasOverflow && (
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#FF9B00]/60 hover:text-[#FF9B00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
-              >
-                <LayoutGrid size={15} aria-hidden="true" />
-                View all {serviceItems.length} services
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            )}
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#FF9B00]/60 hover:text-[#FF9B00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
+            >
+              <LayoutGrid size={15} aria-hidden="true" />
+              View all services
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
             <Link
               href="/contact-us"
               className="inline-flex items-center gap-2 text-base font-semibold text-[#FF9B00] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"

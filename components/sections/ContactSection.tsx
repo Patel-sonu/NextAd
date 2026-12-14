@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -141,7 +142,14 @@ function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
   );
 }
 
-export default function ContactSection({ isPage = false }: { isPage?: boolean }) {
+export default function ContactSection({
+  isPage = false,
+  variant = "full",
+}: {
+  isPage?: boolean;
+  variant?: "full" | "compact";
+}) {
+  const isCompact = variant === "compact";
   const reduceMotion = !!useReducedMotion();
   const [formConfig, setFormConfig] = useState<ContactFormSettings>(
     DEFAULT_CONTACT_FORM_SETTINGS,
@@ -153,6 +161,7 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
   }>({ type: null, message: "" });
 
   useEffect(() => {
+    if (isCompact) return;
     const controller = new AbortController();
     void fetch("/api/contact-form", {
       cache: "no-store",
@@ -180,7 +189,7 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
         // Keep default options if network or DB fetch fails.
       });
     return () => controller.abort();
-  }, []);
+  }, [isCompact]);
 
   const activeServiceOptions = formConfig.serviceOptions.filter(
     (opt) => opt.active,
@@ -379,34 +388,36 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
             </div>
 
             {/* Brand Promise Pillars */}
-            <div className="mt-auto pt-10">
-              <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-6 backdrop-blur-sm">
-                <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-base font-bold text-white">
-                  <ShieldCheck size={18} className="text-[#FF9B00]" aria-hidden="true" />
-                  Our Commitment to You
-                </h3>
-                <ul className="mt-4 space-y-3 text-sm text-white/75">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
-                    <span>
-                      <strong>Clear Direction:</strong> Plans and deliverables explained in plain language.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
-                    <span>
-                      <strong>Relevant Creative:</strong> Every creative choice directly supports a business outcome.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
-                    <span>
-                      <strong>Accountability:</strong> Honest reporting that distinguishes activity from real results.
-                    </span>
-                  </li>
-                </ul>
+            {!isCompact && (
+              <div className="mt-auto pt-10">
+                <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-6 backdrop-blur-sm">
+                  <h3 className="flex items-center gap-2 font-[family-name:var(--font-playfair)] text-base font-bold text-white">
+                    <ShieldCheck size={18} className="text-[#FF9B00]" aria-hidden="true" />
+                    Our Commitment to You
+                  </h3>
+                  <ul className="mt-4 space-y-3 text-sm text-white/75">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
+                      <span>
+                        <strong>Clear Direction:</strong> Plans and deliverables explained in plain language.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
+                      <span>
+                        <strong>Relevant Creative:</strong> Every creative choice directly supports a business outcome.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
+                      <span>
+                        <strong>Accountability:</strong> Honest reporting that distinguishes activity from real results.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
               </div>
-            </div>
+            )}
           </motion.div>
 
           {/* RIGHT COLUMN: Larger White Form Card matching sidebar height & width */}
@@ -455,151 +466,215 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
                     autoComplete="off"
                   />
                 </div>
-                {/* Name & Email */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Your Name *
-                    </label>
-                    <input
-                      name="name"
-                      type="text"
-                      required
-                      placeholder="e.g. Rahul Sharma"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Email Address *
-                    </label>
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="name@business.com"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                    />
-                  </div>
-                </div>
-
-                {/* Phone & Website */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Phone Number *
-                    </label>
-                    <input
-                      name="phone"
-                      type="tel"
-                      required
-                      placeholder="+91 98765 00000"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Website / Business Name
-                    </label>
-                    <input
-                      name="company"
-                      type="text"
-                      placeholder="https://yourwebsite.com"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                    />
-                  </div>
-                </div>
-
-                {/* Service Selection */}
-                {activeServiceOptions.length > 0 && (
-                  <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      {formConfig.serviceFieldLabel} *
-                    </label>
-                    <select
-                      name="service"
-                      defaultValue={activeServiceOptions[0]?.value ?? ""}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                    >
-                      {activeServiceOptions.map((opt) => (
-                        <option key={opt.id || opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {/* Dynamic Admin-Configured Fields */}
-                {activeCustomFields.length > 0 && (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    {activeCustomFields.map((field) => {
-                      const isWide =
-                        field.type === "textarea" ||
-                        activeCustomFields.length === 1;
-                      return (
-                        <div
-                          key={field.id}
-                          className={isWide ? "sm:col-span-2" : undefined}
+                <input
+                  type="hidden"
+                  name="formVariant"
+                  value={isCompact ? "compact" : "full"}
+                />
+                {isCompact ? (
+                  <>
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="compact-contact-name"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
                         >
-                          <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                            {field.label}
-                            {field.required ? " *" : ""}
-                          </label>
-                          {field.type === "textarea" ? (
-                            <textarea
-                              name={field.name}
-                              required={field.required}
-                              rows={3}
-                              placeholder={field.placeholder || undefined}
-                              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                            />
-                          ) : field.type === "select" ? (
-                            <select
-                              name={field.name}
-                              required={field.required}
-                              defaultValue=""
-                              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                            >
-                              <option value="">
-                                {field.placeholder || `Select ${field.label}...`}
-                              </option>
-                              {field.options.map((opt) => (
-                                <option key={opt} value={opt}>
-                                  {opt}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <input
-                              name={field.name}
-                              type={field.type}
-                              required={field.required}
-                              placeholder={field.placeholder || undefined}
-                              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                          Your Name *
+                        </label>
+                        <input
+                          id="compact-contact-name"
+                          name="name"
+                          type="text"
+                          required
+                          placeholder="e.g. Rahul Sharma"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
 
-                {/* Message / Details */}
-                <div className="flex flex-1 flex-col">
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    What is your current visibility or marketing challenge? *
-                  </label>
-                  <textarea
-                    name="message"
-                    required
-                    rows={5}
-                    placeholder="Tell us about your services, your target audience, and the next business milestone you want to reach."
-                    className="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
-                  />
-                </div>
+                      <div>
+                        <label
+                          htmlFor="compact-contact-phone"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
+                        >
+                          Phone Number *
+                        </label>
+                        <input
+                          id="compact-contact-phone"
+                          name="phone"
+                          type="tel"
+                          required
+                          placeholder="+91 98765 00000"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-1 flex-col">
+                      <label
+                        htmlFor="compact-contact-message"
+                        className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700"
+                      >
+                        What is your current visibility or marketing challenge? *
+                      </label>
+                      <textarea
+                        id="compact-contact-message"
+                        name="message"
+                        required
+                        rows={4}
+                        placeholder="Tell us about your services, your target audience, and the next business milestone you want to reach."
+                        className="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Name & Email */}
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          Your Name *
+                        </label>
+                        <input
+                          name="name"
+                          type="text"
+                          required
+                          placeholder="e.g. Rahul Sharma"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          Email Address *
+                        </label>
+                        <input
+                          name="email"
+                          type="email"
+                          required
+                          placeholder="name@business.com"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Phone & Website */}
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          Phone Number *
+                        </label>
+                        <input
+                          name="phone"
+                          type="tel"
+                          required
+                          placeholder="+91 98765 00000"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          Website / Business Name
+                        </label>
+                        <input
+                          name="company"
+                          type="text"
+                          placeholder="https://yourwebsite.com"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Service Selection */}
+                    {activeServiceOptions.length > 0 && (
+                      <div>
+                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          {formConfig.serviceFieldLabel} *
+                        </label>
+                        <select
+                          name="service"
+                          defaultValue={activeServiceOptions[0]?.value ?? ""}
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                        >
+                          {activeServiceOptions.map((opt) => (
+                            <option key={opt.id || opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {/* Dynamic Admin-Configured Fields */}
+                    {activeCustomFields.length > 0 && (
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        {activeCustomFields.map((field) => {
+                          const isWide =
+                            field.type === "textarea" ||
+                            activeCustomFields.length === 1;
+                          return (
+                            <div
+                              key={field.id}
+                              className={isWide ? "sm:col-span-2" : undefined}
+                            >
+                              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                                {field.label}
+                                {field.required ? " *" : ""}
+                              </label>
+                              {field.type === "textarea" ? (
+                                <textarea
+                                  name={field.name}
+                                  required={field.required}
+                                  rows={3}
+                                  placeholder={field.placeholder || undefined}
+                                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                                />
+                              ) : field.type === "select" ? (
+                                <select
+                                  name={field.name}
+                                  required={field.required}
+                                  defaultValue=""
+                                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                                >
+                                  <option value="">
+                                    {field.placeholder || `Select ${field.label}...`}
+                                  </option>
+                                  {field.options.map((opt) => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  name={field.name}
+                                  type={field.type}
+                                  required={field.required}
+                                  placeholder={field.placeholder || undefined}
+                                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Message / Details */}
+                    <div className="flex flex-1 flex-col">
+                      <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        What is your current visibility or marketing challenge? *
+                      </label>
+                      <textarea
+                        name="message"
+                        required
+                        rows={5}
+                        placeholder="Tell us about your services, your target audience, and the next business milestone you want to reach."
+                        className="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
+                      />
+                    </div>
+                  </>
+                )}
 
                 {/* Submit Button */}
                 <div className="mt-auto space-y-3 pt-1">
@@ -624,6 +699,17 @@ export default function ContactSection({ isPage = false }: { isPage?: boolean })
                   <p className="text-center text-xs text-slate-500">
                     🔒 No pushy sales pitch. Practical insights tailored to your business.
                   </p>
+                  {isCompact && (
+                    <div className="text-center">
+                      <Link
+                        href="/contact-us"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071B3A] underline decoration-[#F3292C]/40 underline-offset-4 transition-colors hover:text-[#F3292C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
+                      >
+                        Full contact page
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </form>
             </div>

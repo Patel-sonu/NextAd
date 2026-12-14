@@ -81,6 +81,8 @@ export async function POST(request: Request) {
       )
     }
 
+    const formVariant =
+      body.formVariant === 'compact' ? 'compact' : 'full'
     const name = typeof body.name === 'string' ? body.name.trim() : ''
     const email = typeof body.email === 'string' ? body.email.trim() : ''
     const phone = typeof body.phone === 'string' ? body.phone.trim() : ''
@@ -88,16 +90,27 @@ export async function POST(request: Request) {
     const service = typeof body.service === 'string' ? body.service.trim() : ''
     const message = typeof body.message === 'string' ? body.message.trim() : ''
 
-    if (!name || !email || !message) {
+    if (!name || !message || (formVariant === 'compact' ? !phone : !email)) {
       return NextResponse.json(
-        { error: 'Name, email, and message are required.' },
+        {
+          error:
+            formVariant === 'compact'
+              ? 'Name, phone, and message are required.'
+              : 'Name, email, and message are required.',
+        },
         { status: 400 },
       )
     }
 
-    if (!EMAIL_REGEX.test(email) || name.length > 120 || email.length > 160 || message.length > 4000) {
+    if (
+      (email && !EMAIL_REGEX.test(email)) ||
+      name.length > 120 ||
+      email.length > 160 ||
+      phone.length > 40 ||
+      message.length > 4000
+    ) {
       return NextResponse.json(
-        { error: 'Please provide a valid name, email address, and message.' },
+        { error: 'Please provide valid contact details and message.' },
         { status: 400 },
       )
     }
@@ -105,22 +118,24 @@ export async function POST(request: Request) {
     const formSettings = await getContactFormSettings()
     const extraFields: ContactInquiryExtraField[] = []
 
-    for (const field of formSettings.customFields) {
-      if (!field.active) continue
-      const rawVal = body[field.name]
-      const val = typeof rawVal === 'string' ? rawVal.trim() : ''
-      if (field.required && !val) {
-        return NextResponse.json(
-          { error: `${field.label} is required.` },
-          { status: 400 },
-        )
-      }
-      if (val) {
-        extraFields.push({
-          name: field.name,
-          label: field.label,
-          value: val,
-        })
+    if (formVariant === 'full') {
+      for (const field of formSettings.customFields) {
+        if (!field.active) continue
+        const rawVal = body[field.name]
+        const val = typeof rawVal === 'string' ? rawVal.trim() : ''
+        if (field.required && !val) {
+          return NextResponse.json(
+            { error: `${field.label} is required.` },
+            { status: 400 },
+          )
+        }
+        if (val) {
+          extraFields.push({
+            name: field.name,
+            label: field.label,
+            value: val,
+          })
+        }
       }
     }
 
