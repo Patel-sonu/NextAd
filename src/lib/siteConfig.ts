@@ -3,17 +3,13 @@ const rawSiteUrl =
   process.env.NEXT_PUBLIC_SERVER_URL ||
   "https://nextad.in";
 
-// TODO: Set NEXT_PUBLIC_CONTACT_PHONE in .env when final phone number is confirmed.
-const rawPhone = process.env.NEXT_PUBLIC_CONTACT_PHONE || "";
-// TODO: Set NEXT_PUBLIC_WHATSAPP_NUMBER (digits with country code, e.g. 9198XXXXXXXX) in .env.
-const rawWhatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(
-  /\D/g,
-  "",
-);
-// TODO: Set NEXT_PUBLIC_CONTACT_EMAIL in .env if different from hello@nextad.in.
+// TODO: Replace dummy phone, WhatsApp, email, address & social values below with your official details.
+const rawPhone = process.env.NEXT_PUBLIC_CONTACT_PHONE || "+91 98765 43210";
+const rawWhatsapp = (
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210"
+).replace(/\D/g, "");
 const rawEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@nextad.in";
 
-// TODO: Set NEXT_PUBLIC_ADDRESS_* env vars with full street address & postal code if needed.
 const addressLocality =
   process.env.NEXT_PUBLIC_ADDRESS_LOCALITY || "Indore";
 const addressRegion =
@@ -28,7 +24,7 @@ const mapsUrl =
   process.env.NEXT_PUBLIC_MAPS_URL ||
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressDisplay)}`;
 
-// TODO: Set official social profile URLs in .env (NEXT_PUBLIC_LINKEDIN_URL, NEXT_PUBLIC_INSTAGRAM_URL, NEXT_PUBLIC_FACEBOOK_URL).
+// TODO: Add your real LinkedIn / Instagram / Facebook URLs when ready (empty URLs stay hidden in Footer).
 const social = {
   linkedin: (process.env.NEXT_PUBLIC_LINKEDIN_URL || "").trim(),
   instagram: (process.env.NEXT_PUBLIC_INSTAGRAM_URL || "").trim(),
@@ -42,7 +38,7 @@ export const siteConfig = {
   tagline: "Grow Beyond Limits.",
   siteUrl: rawSiteUrl.replace(/\/+$/, ""),
   email: rawEmail.trim(),
-  phoneDisplay: rawPhone.trim(), // Empty if not yet configured; callers fall back gracefully or display TODO note
+  phoneDisplay: rawPhone.trim(),
   phoneHref: normalizedPhoneDigits ? `tel:${normalizedPhoneDigits}` : "",
   whatsappNumber: rawWhatsapp,
   whatsappUrl(prefillText?: string): string {
