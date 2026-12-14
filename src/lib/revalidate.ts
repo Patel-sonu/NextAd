@@ -1,0 +1,71 @@
+import { revalidatePath, revalidateTag } from "next/cache";
+
+function safeRevalidateTag(tag: string) {
+  try {
+    revalidateTag(tag, { expire: 0 });
+  } catch {
+    // Ignore when triggered outside a Next.js request lifecycle.
+  }
+}
+
+function safeRevalidatePath(path: string, type?: "page" | "layout") {
+  try {
+    revalidatePath(path, type);
+  } catch {
+    // Ignore when triggered outside a Next.js request lifecycle.
+  }
+}
+
+export function revalidateBlogRoutes(slug?: string) {
+  safeRevalidateTag("blogs");
+  safeRevalidatePath("/blog");
+  safeRevalidatePath("/sitemap.xml");
+  if (slug) {
+    safeRevalidatePath(`/blog/${slug}`);
+  }
+}
+
+export function revalidateServiceRoutes(slug?: string) {
+  safeRevalidateTag("services");
+  safeRevalidatePath("/");
+  safeRevalidatePath("/services");
+  safeRevalidatePath("/sitemap.xml");
+  if (slug) {
+    safeRevalidatePath(`/services/${slug}`);
+  }
+}
+
+export function revalidatePortfolioRoutes(slug?: string) {
+  safeRevalidateTag("portfolio");
+  safeRevalidatePath("/portfolio");
+  safeRevalidatePath("/sitemap.xml");
+  if (slug) {
+    safeRevalidatePath(`/portfolio/${slug}`);
+  }
+}
+
+export function revalidateHeroRoutes() {
+  safeRevalidateTag("hero");
+  safeRevalidatePath("/");
+}
+
+export function revalidateOwnerRoutes() {
+  safeRevalidateTag("owner");
+  safeRevalidatePath("/");
+  safeRevalidatePath("/about-us");
+}
+
+export function revalidateContactFormRoutes() {
+  safeRevalidateTag("contact-form");
+  safeRevalidatePath("/");
+  safeRevalidatePath("/contact-us");
+}
+
+export function revalidateAuthorRoutes(slug?: string) {
+  safeRevalidateTag("authors");
+  safeRevalidatePath("/blog");
+  safeRevalidatePath("/sitemap.xml");
+  if (slug) {
+    safeRevalidatePath(`/author/${slug}`);
+  }
+}
