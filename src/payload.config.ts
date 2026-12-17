@@ -1,0 +1,116 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildConfig } from 'payload'
+import { BlogCategories } from './collections/BlogCategories'
+import { BlogPosts } from './collections/BlogPosts'
+import { ContactInquiries } from './collections/ContactInquiries'
+import { Media } from './collections/Media'
+import { Portfolio } from './collections/Portfolio'
+import { Services } from './collections/Services'
+import { Users } from './collections/Users'
+import { ContactFormConfig } from './globals/ContactFormConfig'
+import { HeroSection } from './globals/HeroSection'
+import { OwnerProfile } from './globals/OwnerProfile'
+import { SiteState } from './globals/SiteState'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL,
+  admin: {
+    user: Users.slug,
+    components: {
+      views: {
+        dashboard: {
+          Component: '/src/components/admin/CustomAdminLayout',
+        },
+        login: {
+          Component: '/src/components/admin/AdminLoginView',
+        },
+        logout: {
+          Component: '/src/components/admin/AdminLogoutView',
+        },
+        unauthorized: {
+          Component: '/src/components/admin/AdminUnauthorizedView',
+        },
+        heroSection: {
+          Component: '/src/components/admin/HeroEditFormView',
+          path: '/hero-section',
+          exact: true,
+        },
+        services: {
+          Component: '/src/components/admin/ServiceAdminViewServer',
+          path: '/services',
+          exact: true,
+        },
+        blogPosts: {
+          Component: '/src/components/admin/BlogAdminViewServer',
+          path: '/blog-posts',
+          exact: true,
+        },
+        portfolio: {
+          Component: '/src/components/admin/PortfolioAdminViewServer',
+          path: '/portfolio',
+          exact: true,
+        },
+        owner: {
+          Component: '/src/components/admin/OwnerAdminViewServer',
+          path: '/owner',
+          exact: true,
+        },
+        users: {
+          Component: '/src/components/admin/UsersAdminViewServer',
+          path: '/users',
+          exact: true,
+        },
+        inquiries: {
+          Component: '/src/components/admin/InquiriesAdminViewServer',
+          path: '/inquiries',
+          exact: true,
+        },
+      },
+    },
+    importMap: {
+      autoGenerate: false,
+      baseDir: path.resolve(dirname, '..'),
+      importMapFile: path.resolve(
+        dirname,
+        'app/(payload)/admin/importMap.js',
+      ),
+    },
+  },
+  collections: [Users, Media, Services, BlogPosts, BlogCategories, Portfolio, ContactInquiries],
+  globals: [HeroSection, SiteState, OwnerProfile, ContactFormConfig],
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URI || '',
+    },
+  }),
+  editor: lexicalEditor(),
+  plugins: [
+    s3Storage({
+      bucket: process.env.S3_BUCKET || 'nextad-media',
+      collections: {
+        media: true,
+      },
+      config: {
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+        endpoint: process.env.S3_ENDPOINT,
+        forcePathStyle: true,
+        region: process.env.S3_REGION || 'auto',
+      },
+      signedDownloads: true,
+    }),
+  ],
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+})

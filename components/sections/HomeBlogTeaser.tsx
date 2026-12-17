@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import BlogCard from "@/components/ui/BlogCard";
-import HomeSectionBackdrop from "@/components/ui/HomeSectionBackdrop";
 import type { BlogPost } from "@/data/posts";
 
 export default function HomeBlogTeaser({ posts }: { posts: BlogPost[] }) {
@@ -10,20 +9,19 @@ export default function HomeBlogTeaser({ posts }: { posts: BlogPost[] }) {
     return null;
   }
 
-  const gridClass =
-    latestPosts.length === 1
-      ? "mx-auto mt-10 grid max-w-md grid-cols-1 gap-7"
-      : latestPosts.length === 2
-        ? "mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-7 md:grid-cols-2"
-        : "mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3";
-
   return (
     <section
       id="latest-articles"
       aria-labelledby="latest-articles-heading"
       className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
     >
-      <HomeSectionBackdrop glow="orange" position="top-right" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full bg-[#F3292C]/12 blur-[150px]" />
+        <div className="absolute bottom-0 right-0 h-[380px] w-[380px] rounded-full bg-[#FF9B00]/10 blur-[150px]" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-[1380px]">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -52,9 +50,9 @@ export default function HomeBlogTeaser({ posts }: { posts: BlogPost[] }) {
           </Link>
         </div>
 
-        <div className={gridClass}>
+        <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
           {latestPosts.map((post) => (
-            <BlogCard key={post.slug} post={post} tone="dark" />
+            <BlogCard key={post.slug} post={post} />
           ))}
         </div>
       </div>

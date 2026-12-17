@@ -166,40 +166,55 @@ export default function NextAdLogo({
 
       {/* Wordmark + Optional Tagline */}
       <span className="flex flex-col leading-none">
-        <span
+        <svg
+          viewBox="0 0 132 30"
+          className="h-6 w-auto sm:h-7"
+          role="img"
           aria-label="NextAd"
-          className={`inline-flex items-baseline font-[family-name:var(--font-inter)] text-[22px] font-extrabold leading-none tracking-[-0.03em] sm:text-2xl ${
-            variant === "dark" ? "text-white" : "text-[#071B3A]"
-          }`}
+          fill="none"
         >
-          <span>Nex</span>
-          <span className="text-[#F3292C]">t</span>
-          <svg
-            viewBox="-1 -2 30 26"
-            className="mx-[0.5px] inline-block h-[0.78em] w-auto shrink-0 overflow-visible"
-            aria-hidden="true"
-            fill="none"
+          <defs>
+            <linearGradient id={arrowGradId} x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#FF7A00" />
+              <stop offset="100%" stopColor="#FFB830" />
+            </linearGradient>
+          </defs>
+          <text
+            x="0"
+            y="24"
+            fontFamily="var(--font-inter), 'Montserrat', system-ui, sans-serif"
+            fontWeight="800"
+            fontSize="26"
+            letterSpacing="-0.8"
+            fill={primaryText}
           >
-            <defs>
-              <linearGradient id={arrowGradId} x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0%" stopColor="#FF7A00" />
-                <stop offset="100%" stopColor="#FFB830" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0.5 22L10 1.5H16.5L26 22H19.5L17.5 17H9L7 22H0.5ZM10.5 12.5H16L13.25 6.2L10.5 12.5Z"
-              fill="#F3292C"
-            />
-            <path
-              d="M1.5 21.2C9 17 16.5 11 23 4"
-              stroke={`url(#${arrowGradId})`}
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-            <path d="M18.5 3.2L25.5 1.5L23.5 8.2L18.5 3.2Z" fill="#FF9B00" />
-          </svg>
-          <span>d</span>
-        </span>
+            Nex
+            <tspan fill="#F3292C">t</tspan>
+          </text>
+          {/* Red A + Momentum Orange Upward Arrow */}
+          <path
+            d="M71 24L80.5 3.5H87L96.5 24H90L88 19H79.5L77.5 24H71ZM81 14.5H86.5L83.75 8.2L81 14.5Z"
+            fill="#F3292C"
+          />
+          <path
+            d="M71.5 23.2C79 19 86.5 13 93 6"
+            stroke={`url(#${arrowGradId})`}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path d="M88.5 5.2L95.5 3.5L93.5 10.2L88.5 5.2Z" fill="#FF9B00" />
+          <text
+            x="98"
+            y="24"
+            fontFamily="var(--font-inter), 'Montserrat', system-ui, sans-serif"
+            fontWeight="800"
+            fontSize="26"
+            letterSpacing="-0.6"
+            fill={primaryText}
+          >
+            d
+          </text>
+        </svg>
         {showTagline && (
           <span
             className={`mt-1 text-[8px] font-bold uppercase tracking-[0.24em] ${

@@ -10,7 +10,6 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import HomeSectionBackdrop from "@/components/ui/HomeSectionBackdrop";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -82,28 +81,45 @@ export default function Process() {
     return () => window.clearInterval(id);
   }, [reduceMotion, activeInView, paused]);
 
+  const gridMask =
+    "radial-gradient(ellipse 80% 70% at 50% 50%, #000 25%, transparent 78%)";
+
   return (
     <section
       id="process"
       ref={sectionRef}
       aria-labelledby="process-heading"
-      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
+      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24"
     >
-      <HomeSectionBackdrop glow="red" position="bottom-left" />
+      {/* Background: matches Hero / Services / WhyChooseUs */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage: gridMask,
+            WebkitMaskImage: gridMask,
+          }}
+        />
+        <div className="absolute left-1/4 top-12 h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[#F3292C]/15 blur-[160px]" />
+        <div className="absolute bottom-0 right-1/4 h-[420px] w-[420px] translate-x-1/2 rounded-full bg-[#FF9B00]/12 blur-[160px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Header */}
         <motion.div
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.65, ease: EASE }}
           className="mx-auto max-w-2xl text-center"
         >
           <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
-              {!reduceMotion && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
-              )}
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
             </span>
             <span className="text-[#FF9B00]">Our process</span>
@@ -140,8 +156,9 @@ export default function Process() {
             return (
               <motion.li
                 key={step.title}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.55,
                   delay: reduceMotion ? 0 : index * 0.1,

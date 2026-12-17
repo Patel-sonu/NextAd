@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  /* NextAd Brand Colors */
+  --color-nextad-navy: #071B3A;
+  --color-growth-red: #F3292C;
+  --color-momentum-orange: #FF9B00;
+  --color-pure-white: #FFFFFF;
+  --color-deep-black: #050505;
+  --color-cool-gray: #F2F4F7;
+
+  --font-sans: var(--font-inter), sans-serif;
+  --font-heading: var(--font-playfair), serif;
+  --font-subheading: var(--font-raleway), sans-serif;
+}
+
+:root {
+  --background: #FFFFFF;
+  --foreground: #071B3A;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  overflow-x: clip;
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
