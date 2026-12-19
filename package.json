@@ -2,12 +2,13 @@
   "name": "nextad",
   "version": "0.1.0",
   "private": true,
+  
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
-  },
+  },"engines": { "node": "22.x" },
   "dependencies": {
     "@crazygl/hero-orbiting-word-system": "^0.1.1",
     "@crazygl/hero-orrery": "^0.1.1",
