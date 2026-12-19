@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, MessageCircle, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import NextAdLogo from "@/components/ui/NextAdLogo";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { services } from "@/data/services";
 import { siteConfig } from "@/src/lib/siteConfig";
 
@@ -15,7 +16,17 @@ const links = [
   { label: "Contact", href: "/contact-us" },
 ];
 
-export default function Header() {
+export default function Header({
+  whatsappNumber = siteConfig.whatsappNumber,
+}: {
+  whatsappNumber?: string;
+}) {
+  const activeWhatsapp = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
+  const whatsappHref = activeWhatsapp
+    ? `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+        "Hi NextAd, I would like to discuss a growth plan.",
+      )}`
+    : "";
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -32,8 +43,8 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-[100] w-[94%] max-w-5xl">
-      <div className="flex items-center justify-between rounded-full border border-white/20 bg-[#0A1329]/90 px-5 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.8)] backdrop-blur-xl">
+    <header className="fixed top-3 sm:top-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] sm:w-[94%] max-w-5xl">
+      <div className="flex items-center justify-between gap-2 rounded-full border border-white/20 bg-[#0A1329]/95 px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.8)]">
         <Link
           href="/"
           className="transition-opacity hover:opacity-90 flex items-center"
@@ -44,7 +55,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Nav Links (Center) */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-4 md:flex lg:gap-7">
           {links.slice(0, 2).map((link) => (
             <Link
               key={link.label}
@@ -72,7 +83,7 @@ export default function Header() {
             {servicesOpen && (
               <div
                 onMouseLeave={() => setServicesOpen(false)}
-                className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 rounded-2xl border border-white/15 bg-[#071B3A]/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.5)] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
+                className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 rounded-2xl border border-white/15 bg-[#071B3A]/98 shadow-[0_16px_48px_rgba(0,0,0,0.5)] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
               >
                 {services.map((service) => {
                   const Icon = service.icon;
@@ -104,18 +115,16 @@ export default function Header() {
         </nav>
 
         {/* WhatsApp Icon Button (Right) */}
-        <div className="flex items-center gap-3">
-          {siteConfig.whatsappNumber && (
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {activeWhatsapp && (
             <Link
-              href={siteConfig.whatsappUrl(
-                "Hi NextAd, I would like to discuss a growth plan.",
-              )}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Contact NextAd on WhatsApp"
               className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_0_15px_rgba(37,211,102,0.4)] transition-all duration-300 hover:scale-110 active:scale-95"
             >
-              <MessageCircle className="h-5 w-5 fill-current" />
+              <WhatsAppIcon className="h-5 w-5" />
             </Link>
           )}
 
@@ -126,7 +135,7 @@ export default function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
           >
             {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
@@ -138,7 +147,7 @@ export default function Header() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="mt-3 overflow-hidden rounded-2xl border border-white/15 bg-[#071B3A]/95 p-4 shadow-2xl backdrop-blur-xl md:hidden"
+          className="mt-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-white/15 bg-[#071B3A]/98 p-4 shadow-2xl md:hidden"
         >
           <div className="flex flex-col gap-2">
             <Link

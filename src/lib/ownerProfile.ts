@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import {
@@ -6,7 +7,7 @@ import {
   type OwnerProfileData,
 } from '@/data/ownerProfile'
 
-export async function getOwnerProfile(): Promise<OwnerProfileData> {
+export const getOwnerProfile = cache(async (): Promise<OwnerProfileData> => {
   try {
     const payload = await getPayload({ config })
     const doc = await payload.findGlobal({
@@ -19,4 +20,4 @@ export async function getOwnerProfile(): Promise<OwnerProfileData> {
   } catch {
     return defaultOwnerProfile
   }
-}
+})

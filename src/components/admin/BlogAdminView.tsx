@@ -6,9 +6,11 @@ import {
   ArrowDownToLine,
   ArrowLeft,
   ArrowUpRight,
+  CalendarClock,
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
   ExternalLink,
   Eye,
   FolderPlus,
@@ -24,8 +26,11 @@ import {
 } from 'lucide-react'
 import CMSBlogPostPage, { type BlogPreviewField } from '@/components/sections/CMSBlogPostPage'
 import {
+  datetimeLocalInputToIso,
+  formatScheduledDateTime,
   groupActiveCategories,
   isDisplayableImage,
+  isoToDatetimeLocalInput,
   makeBlogSlug,
   parseCMSBlogPost,
   sortBlogsByLatest,
@@ -48,7 +53,15 @@ import {
 import type { AdminUserRecord } from '@/src/lib/authors'
 import { uploadAvatarImageToMedia, uploadBlogImageToMedia } from './imageUpload'
 
-type AdminTab = 'published' | 'unpublished' | 'deleted' | 'categories'
+type AdminTab = 'published' | 'scheduled' | 'unpublished' | 'deleted' | 'categories'
+
+type PublishMode = 'published' | 'scheduled' | 'unpublished'
+
+function defaultScheduleLocalValue(): string {
+  const target = new Date(Date.now() + 60 * 60 * 1000)
+  target.setSeconds(0, 0)
+  return isoToDatetimeLocalInput(target.toISOString())
+}
 
 const ADMIN_POSTS_PER_PAGE = 10
 
@@ -94,6 +107,7 @@ function createEmptyPost(groups: BlogCategoryGroupItem[]): CMSBlogPostInput {
     deleted: false,
     deletedAt: '',
     publishedAt: '',
+    scheduledAt: '',
   }
 }
 
@@ -127,6 +141,7 @@ function clonePostToDraft(post: CMSBlogPost): CMSBlogPostInput {
     deleted: post.deleted,
     deletedAt: post.deletedAt,
     publishedAt: post.publishedAt,
+    scheduledAt: post.scheduledAt ?? '',
   }
 }
 
@@ -147,7 +162,7 @@ export default function BlogAdminView({
   const [stats, setStats] = useState<BlogStatsResponse>(
     initialStats ?? {
       today: { date: todayIsoDate(), published: 0, unpublished: 0 },
-      allTime: { total: 0, published: 0, unpublished: 0, deleted: 0 },
+      allTime: { total: 0, published: 0, scheduled: 0, unpublished: 0, deleted: 0 },
     },
   )
   const [activeTab, setActiveTab] = useState<AdminTab>('published')
@@ -162,6 +177,8 @@ export default function BlogAdminView({
   const [draft, setDraft] = useState<CMSBlogPostInput>(() =>
     createEmptyPost(activeCategoryGroups),
   )
+  const [publishMode, setPublishMode] = useState<PublishMode>('published')
+  const [scheduleInput, setScheduleInput] = useState('')
   const [selectedId, setSelectedId] = useState<string | number | null>(null)
   const [editing, setEditing] = useState(false)
   const [loading, setLoading] = useState(initialPosts.length === 0)
@@ -250,6 +267,12 @@ export default function BlogAdminView({
     setLoading(true)
     setError('')
     try {
+      await fetch('/api/blogs/publish-scheduled', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      }).catch(() => null)
+
       const [postsRes, catsRes, statsRes] = await Promise.all([
         fetch('/api/blog-posts?depth=0&limit=200&sort=-date', {
           credentials: 'same-origin',
@@ -338,8 +361,20 @@ export default function BlogAdminView({
     () => sortBlogsByLatest(posts.filter((p) => !p.deleted && p.status === 'published')),
     [posts],
   )
+  const scheduledPosts = useMemo(
+    () =>
+      [...posts]
+        .filter((p) => !p.deleted && p.status === 'scheduled')
+        .sort((a, b) => (a.scheduledAt || '').localeCompare(b.scheduledAt || '')),
+    [posts],
+  )
   const unpublishedPosts = useMemo(
-    () => sortBlogsByLatest(posts.filter((p) => !p.deleted && p.status !== 'published')),
+    () =>
+      sortBlogsByLatest(
+        posts.filter(
+          (p) => !p.deleted && p.status !== 'published' && p.status !== 'scheduled',
+        ),
+      ),
     [posts],
   )
   const deletedPosts = useMemo(
@@ -359,6 +394,8 @@ export default function BlogAdminView({
     setEditing(true)
     setSelectedId(null)
     setDraft(createEmptyPost(activeCategoryGroups))
+    setPublishMode('published')
+    setScheduleInput('')
     setMessage('')
     setError('')
     setQuickCatOpen(false)
@@ -368,6 +405,14 @@ export default function BlogAdminView({
     setEditing(true)
     setSelectedId(post.id)
     setDraft(clonePostToDraft(post))
+    setPublishMode(
+      post.status === 'scheduled'
+        ? 'scheduled'
+        : post.published
+          ? 'published'
+          : 'unpublished',
+    )
+    setScheduleInput(isoToDatetimeLocalInput(post.scheduledAt))
     setMessage('')
     setError('')
     setQuickCatOpen(false)
@@ -378,6 +423,8 @@ export default function BlogAdminView({
     setEditing(false)
     setSelectedId(null)
     setDraft(createEmptyPost(activeCategoryGroups))
+    setPublishMode('published')
+    setScheduleInput('')
     setMessage('')
     setError('')
     setQuickCatOpen(false)
@@ -529,14 +576,41 @@ export default function BlogAdminView({
       return
     }
 
+    let scheduledAtIso = ''
+    if (publishMode === 'scheduled') {
+      scheduledAtIso = datetimeLocalInputToIso(scheduleInput)
+      if (!scheduledAtIso) {
+        const msg = 'Select a future date and time to schedule this blog post.'
+        setError(msg)
+        showToast(msg, 'error')
+        return
+      }
+      if (new Date(scheduledAtIso).getTime() <= new Date().getTime()) {
+        const msg = 'Scheduled date and time must be in the future.'
+        setError(msg)
+        showToast(msg, 'error')
+        return
+      }
+    }
+
     setSaving(true)
     setMessage('')
     setError('')
 
+    const isPublishedNow = publishMode === 'published'
     const nextPublishedAt =
-      draft.published && !draft.publishedAt
+      isPublishedNow && !draft.publishedAt
         ? new Date().toISOString()
-        : draft.publishedAt
+        : isPublishedNow
+          ? draft.publishedAt
+          : ''
+
+    const scheduledDateKey =
+      publishMode === 'scheduled' && scheduledAtIso
+        ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
+            new Date(scheduledAtIso),
+          )
+        : ''
 
     const body: CMSBlogPostInput = {
       ...draft,
@@ -561,7 +635,7 @@ export default function BlogAdminView({
       category: draft.category.trim() || 'Marketing',
       categoryGroup: draft.categoryGroup || activeCategoryGroups[0]?.group || '',
       subcategory: draft.subcategory || activeCategoryGroups[0]?.items[0] || '',
-      date: draft.date || todayIsoDate(),
+      date: scheduledDateKey || draft.date || todayIsoDate(),
       readTime: draft.readTime.trim() || '5 min read',
       image: draft.image.trim() || '/images/blog-strategy.webp',
       author: draft.author.trim() || 'NextAd Team',
@@ -570,11 +644,12 @@ export default function BlogAdminView({
       metaTitle: draft.metaTitle.trim(),
       metaDescription: draft.metaDescription.trim(),
       seoKeywords: draft.seoKeywords.trim(),
-      published: draft.published,
-      status: draft.published ? 'published' : 'unpublished',
+      published: isPublishedNow,
+      status: publishMode,
       deleted: false,
       deletedAt: '',
       publishedAt: nextPublishedAt,
+      scheduledAt: scheduledAtIso,
     }
 
     try {
@@ -602,17 +677,34 @@ export default function BlogAdminView({
       setEditing(true)
       setSelectedId(saved.id)
       setDraft(clonePostToDraft(saved))
+      setPublishMode(
+        saved.status === 'scheduled'
+          ? 'scheduled'
+          : saved.published
+            ? 'published'
+            : 'unpublished',
+      )
+      setScheduleInput(isoToDatetimeLocalInput(saved.scheduledAt))
       setPosts((current) =>
         sortBlogsByLatest([
           ...current.filter((item) => item.id !== saved.id),
           saved,
         ]),
       )
-      setActiveTab(saved.published ? 'published' : 'unpublished')
+      setActiveTab(
+        saved.status === 'scheduled'
+          ? 'scheduled'
+          : saved.published
+            ? 'published'
+            : 'unpublished',
+      )
       setCurrentPage(1)
-      const toastMsg = saved.published
-        ? 'Blog post saved and published.'
-        : 'Blog saved to Unpublished Blogs.'
+      const toastMsg =
+        saved.status === 'scheduled'
+          ? `Blog scheduled for ${formatScheduledDateTime(saved.scheduledAt)} IST.`
+          : saved.published
+            ? 'Blog post saved and published.'
+            : 'Blog saved to Unpublished Blogs.'
       setMessage(toastMsg)
       showToast(toastMsg)
       void refreshStats()
@@ -1195,9 +1287,11 @@ export default function BlogAdminView({
     const displayedPosts =
       activeTab === 'published'
         ? publishedPosts
-        : activeTab === 'unpublished'
-          ? unpublishedPosts
-          : deletedPosts
+        : activeTab === 'scheduled'
+          ? scheduledPosts
+          : activeTab === 'unpublished'
+            ? unpublishedPosts
+            : deletedPosts
 
     const totalPages = Math.max(1, Math.ceil(displayedPosts.length / ADMIN_POSTS_PER_PAGE))
     const safePage = Math.min(currentPage, totalPages)
@@ -1257,6 +1351,10 @@ export default function BlogAdminView({
             <small>All-Time Published</small>
             <strong>{stats.allTime.published}</strong>
           </div>
+          <div className="na-admin-stat-card is-scheduled">
+            <small>Scheduled</small>
+            <strong>{stats.allTime.scheduled}</strong>
+          </div>
           <div className="na-admin-stat-card is-unpublished">
             <small>All-Time Unpublished</small>
             <strong>{stats.allTime.unpublished}</strong>
@@ -1277,6 +1375,16 @@ export default function BlogAdminView({
             onClick={() => switchTab('published')}
           >
             Published Blogs <span>{publishedPosts.length}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'scheduled'}
+            className={`na-admin-tab${activeTab === 'scheduled' ? ' is-active' : ''}`}
+            onClick={() => switchTab('scheduled')}
+          >
+            <CalendarClock size={14} aria-hidden="true" /> Scheduled{' '}
+            <span>{scheduledPosts.length}</span>
           </button>
           <button
             type="button"
@@ -1541,16 +1649,20 @@ export default function BlogAdminView({
                         className={
                           post.deleted
                             ? 'na-admin-status is-deleted'
-                            : post.published
-                              ? 'na-admin-status is-published'
-                              : 'na-admin-status'
+                            : post.status === 'scheduled'
+                              ? 'na-admin-status is-scheduled'
+                              : post.published
+                                ? 'na-admin-status is-published'
+                                : 'na-admin-status'
                         }
                       >
                         {post.deleted
                           ? 'Deleted'
-                          : post.published
-                            ? 'Published'
-                            : 'Unpublished'}
+                          : post.status === 'scheduled'
+                            ? 'Scheduled'
+                            : post.published
+                              ? 'Published'
+                              : 'Unpublished'}
                       </span>
                     </span>
                   </span>
@@ -1562,8 +1674,20 @@ export default function BlogAdminView({
 
                 <div className="na-admin-blog-card-footer">
                   <span>
-                    <small>{post.date}</small>
-                    <strong>{post.readTime || '5 min read'}</strong>
+                    {post.status === 'scheduled' && post.scheduledAt ? (
+                      <>
+                        <small className="na-admin-scheduled-time">
+                          <Clock size={12} aria-hidden="true" />
+                          {formatScheduledDateTime(post.scheduledAt)} IST
+                        </small>
+                        <strong>Auto-publishes</strong>
+                      </>
+                    ) : (
+                      <>
+                        <small>{post.date}</small>
+                        <strong>{post.readTime || '5 min read'}</strong>
+                      </>
+                    )}
                   </span>
                   {activeTab === 'deleted' ? (
                     <button
@@ -1661,14 +1785,18 @@ export default function BlogAdminView({
               <h2>
                 {activeTab === 'published'
                   ? 'No published blogs yet'
-                  : activeTab === 'unpublished'
-                    ? 'No unpublished blogs'
-                    : 'No deleted blogs'}
+                  : activeTab === 'scheduled'
+                    ? 'No scheduled blogs'
+                    : activeTab === 'unpublished'
+                      ? 'No unpublished blogs'
+                      : 'No deleted blogs'}
               </h2>
               <p>
                 {activeTab === 'deleted'
                   ? 'Soft-deleted blogs will appear here so you can revert them anytime.'
-                  : 'Create a new blog post or switch tabs to manage existing blogs.'}
+                  : activeTab === 'scheduled'
+                    ? 'Write a blog and pick "Schedule for later" to auto-publish it at your chosen date & time.'
+                    : 'Create a new blog post or switch tabs to manage existing blogs.'}
               </p>
             </div>
           </section>
@@ -2269,15 +2397,78 @@ export default function BlogAdminView({
           </div>
         </section>
 
-        <div className="na-admin-form-footer na-admin-service-form-footer">
-          <label className="na-admin-publish-toggle">
-            <input
-              type="checkbox"
-              checked={draft.published}
-              onChange={(event) => update('published', event.target.checked)}
-            />
-            <span>Publish on website (uncheck for Unpublished Blogs)</span>
-          </label>
+        <div className="na-admin-form-footer na-admin-service-form-footer na-admin-blog-publish-footer">
+          <div className="na-admin-publish-controls">
+            <div className="na-admin-publish-modes" role="radiogroup" aria-label="Publishing option">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={publishMode === 'published'}
+                className={`na-admin-publish-mode-btn${publishMode === 'published' ? ' is-active is-published' : ''}`}
+                onClick={() => {
+                  setPublishMode('published')
+                  update('published', true)
+                  update('status', 'published')
+                }}
+              >
+                <Check size={14} aria-hidden="true" />
+                Publish now
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={publishMode === 'scheduled'}
+                className={`na-admin-publish-mode-btn${publishMode === 'scheduled' ? ' is-active is-scheduled' : ''}`}
+                onClick={() => {
+                  setPublishMode('scheduled')
+                  update('published', false)
+                  update('status', 'scheduled')
+                  if (!scheduleInput) {
+                    setScheduleInput(defaultScheduleLocalValue())
+                  }
+                }}
+              >
+                <CalendarClock size={14} aria-hidden="true" />
+                Schedule for later
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={publishMode === 'unpublished'}
+                className={`na-admin-publish-mode-btn${publishMode === 'unpublished' ? ' is-active' : ''}`}
+                onClick={() => {
+                  setPublishMode('unpublished')
+                  update('published', false)
+                  update('status', 'unpublished')
+                }}
+              >
+                Save as draft
+              </button>
+            </div>
+
+            {publishMode === 'scheduled' && (
+              <div className="na-admin-schedule-box">
+                <label className="na-admin-schedule-field">
+                  <span>Auto-publish date &amp; time</span>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={scheduleInput}
+                    onChange={(event) => setScheduleInput(event.target.value)}
+                  />
+                </label>
+                {scheduleInput && datetimeLocalInputToIso(scheduleInput) && (
+                  <small className="na-admin-schedule-hint">
+                    <Clock size={12} aria-hidden="true" />
+                    Will auto-publish on{' '}
+                    <strong>
+                      {formatScheduledDateTime(datetimeLocalInputToIso(scheduleInput))} IST
+                    </strong>
+                  </small>
+                )}
+              </div>
+            )}
+          </div>
           <div className="na-admin-save-actions" aria-live="polite">
             {message && (
               <span className="na-admin-success">
@@ -2304,10 +2495,22 @@ export default function BlogAdminView({
             >
               {saving ? (
                 <LoaderCircle className="na-admin-spinner" size={16} />
+              ) : publishMode === 'scheduled' ? (
+                <CalendarClock size={16} aria-hidden="true" />
               ) : (
                 <Save size={16} aria-hidden="true" />
               )}
-              {saving ? 'Saving' : selectedId === null ? 'Publish post' : 'Save changes'}
+              {saving
+                ? 'Saving'
+                : publishMode === 'scheduled'
+                  ? selectedId === null
+                    ? 'Schedule post'
+                    : 'Update schedule'
+                  : publishMode === 'unpublished'
+                    ? 'Save draft'
+                    : selectedId === null
+                      ? 'Publish post'
+                      : 'Save changes'}
             </button>
           </div>
         </div>

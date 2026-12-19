@@ -13,14 +13,26 @@ export default function HomeBlogTeaser({ posts }: { posts: BlogPost[] }) {
     <section
       id="latest-articles"
       aria-labelledby="latest-articles-heading"
-      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
+      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-4 py-16 text-white sm:px-8 sm:py-24 lg:px-10"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full bg-[#F3292C]/12 blur-[150px]" />
-        <div className="absolute bottom-0 right-0 h-[380px] w-[380px] rounded-full bg-[#FF9B00]/10 blur-[150px]" />
+        <div
+          className="absolute -left-24 top-12 h-[380px] w-[380px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(243,41,44,0.14) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-0 right-0 h-[380px] w-[380px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255,155,0,0.12) 0%, transparent 70%)",
+          }}
+        />
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1380px]">

@@ -27,6 +27,9 @@ export interface OwnerProfileData {
   role: string
   company: string
   location: string
+  phone?: string
+  whatsappNumber?: string
+  email?: string
   experienceYears: string
   photo: string
   quote: string
@@ -175,6 +178,9 @@ export function parseOwnerProfile(
     role: asString(value.role) || defaultOwnerProfile.role,
     company: asString(value.company) || defaultOwnerProfile.company,
     location: asString(value.location) || defaultOwnerProfile.location,
+    phone: asString(value.phone).trim(),
+    whatsappNumber: asString(value.whatsappNumber).replace(/\D/g, ''),
+    email: asString(value.email).trim(),
     experienceYears:
       asString(value.experienceYears) || defaultOwnerProfile.experienceYears,
     photo:

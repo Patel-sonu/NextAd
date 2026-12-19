@@ -1,7 +1,9 @@
+import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import {
   groupActiveCategories,
+  isScheduledPostDue,
   makeBlogSlug,
   parseCMSBlogCategory,
   parseCMSBlogPost,
@@ -30,7 +32,17 @@ const DEFAULT_GROUPS: BlogCategoryGroupItem[] = defaultCategoryGroups.map((g) =>
   items: [...g.items],
 }))
 
+const SCHEDULE_CHECK_TTL_MS = 30_000
+let blogsSeedChecked = false
+let categoriesSeedChecked = false
+let lastScheduleCheckMs = 0
+let inFlightScheduleCheck: Promise<{
+  promotedCount: number
+  promotedSlugs: string[]
+}> | null = null
+
 async function ensureDefaultBlogsSeeded(payload: Payload): Promise<void> {
+  if (blogsSeedChecked) return
   try {
     const existing = await payload.find({
       collection: 'blog-posts',
@@ -40,6 +52,7 @@ async function ensureDefaultBlogsSeeded(payload: Payload): Promise<void> {
     })
 
     if (existing.totalDocs > 0) {
+      blogsSeedChecked = true
       return
     }
 
@@ -50,6 +63,7 @@ async function ensureDefaultBlogsSeeded(payload: Payload): Promise<void> {
     })
 
     if (siteState?.defaultBlogsSeeded) {
+      blogsSeedChecked = true
       return
     }
 
@@ -67,6 +81,7 @@ async function ensureDefaultBlogsSeeded(payload: Payload): Promise<void> {
       data: { defaultBlogsSeeded: true },
       overrideAccess: true,
     })
+    blogsSeedChecked = true
   } catch {
     // Allow callers to handle fallback cleanly if DB tables aren't ready yet.
   }
@@ -75,6 +90,7 @@ async function ensureDefaultBlogsSeeded(payload: Payload): Promise<void> {
 export async function ensureDefaultCategoriesSeeded(
   payload: Payload,
 ): Promise<void> {
+  if (categoriesSeedChecked) return
   try {
     const existing = await payload.find({
       collection: 'blog-categories',
@@ -84,6 +100,7 @@ export async function ensureDefaultCategoriesSeeded(
     })
 
     if (existing.totalDocs > 0) {
+      categoriesSeedChecked = true
       return
     }
 
@@ -94,6 +111,7 @@ export async function ensureDefaultCategoriesSeeded(
     })
 
     if (siteState?.defaultCategoriesSeeded) {
+      categoriesSeedChecked = true
       return
     }
 
@@ -119,6 +137,7 @@ export async function ensureDefaultCategoriesSeeded(
       data: { defaultCategoriesSeeded: true },
       overrideAccess: true,
     })
+    categoriesSeedChecked = true
   } catch {
     // Allow callers to handle fallback cleanly if DB tables aren't ready yet.
   }
@@ -141,50 +160,119 @@ export async function getAllAdminBlogCategories(): Promise<CMSBlogCategory[]> {
   )
 }
 
-export async function getActiveBlogCategoryGroups(): Promise<
-  BlogCategoryGroupItem[]
-> {
-  try {
-    const payload = await getPayload({ config })
-    await ensureDefaultCategoriesSeeded(payload)
+export const getActiveBlogCategoryGroups = cache(
+  async (): Promise<BlogCategoryGroupItem[]> => {
+    try {
+      const payload = await getPayload({ config })
+      await ensureDefaultCategoriesSeeded(payload)
 
-    const result = await payload.find({
-      collection: 'blog-categories',
-      where: {
-        and: [
-          { deleted: { not_equals: true } },
-          { status: { not_equals: 'deleted' } },
-        ],
-      },
-      sort: 'createdAt',
-      limit: 200,
-      depth: 0,
-      overrideAccess: true,
-    })
+      const result = await payload.find({
+        collection: 'blog-categories',
+        where: {
+          and: [
+            { deleted: { not_equals: true } },
+            { status: { not_equals: 'deleted' } },
+          ],
+        },
+        sort: 'createdAt',
+        limit: 200,
+        depth: 0,
+        overrideAccess: true,
+      })
 
-    if (result.totalDocs === 0) {
-      const siteState = await payload
-        .findGlobal({ slug: 'site-state', depth: 0, overrideAccess: true })
-        .catch(() => null)
-      if (siteState?.defaultCategoriesSeeded) {
-        return []
+      if (result.totalDocs === 0) {
+        const siteState = await payload
+          .findGlobal({ slug: 'site-state', depth: 0, overrideAccess: true })
+          .catch(() => null)
+        if (siteState?.defaultCategoriesSeeded) {
+          return []
+        }
+        return DEFAULT_GROUPS
       }
+
+      const parsed = result.docs.map((doc) =>
+        parseCMSBlogCategory(doc as unknown as Record<string, unknown>),
+      )
+      return groupActiveCategories(parsed)
+    } catch {
       return DEFAULT_GROUPS
     }
+  },
+)
 
-    const parsed = result.docs.map((doc) =>
-      parseCMSBlogCategory(doc as unknown as Record<string, unknown>),
-    )
-    return groupActiveCategories(parsed)
-  } catch {
-    return DEFAULT_GROUPS
+export async function publishDueScheduledPosts(
+  providedPayload?: Payload,
+  options?: { force?: boolean },
+): Promise<{ promotedCount: number; promotedSlugs: string[] }> {
+  const now = Date.now()
+  if (!options?.force && lastScheduleCheckMs > 0 && now - lastScheduleCheckMs < SCHEDULE_CHECK_TTL_MS) {
+    return { promotedCount: 0, promotedSlugs: [] }
   }
+  if (inFlightScheduleCheck) {
+    return inFlightScheduleCheck
+  }
+
+  inFlightScheduleCheck = (async () => {
+    try {
+      const payload = providedPayload ?? (await getPayload({ config }))
+      const scheduled = await payload.find({
+        collection: 'blog-posts',
+        where: {
+          and: [
+            { deleted: { not_equals: true } },
+            { status: { equals: 'scheduled' } },
+          ],
+        },
+        limit: 100,
+        depth: 0,
+        overrideAccess: true,
+      })
+
+      const nowMs = Date.now()
+      const promotedSlugs: string[] = []
+
+      for (const doc of scheduled.docs) {
+        const parsed = parseCMSBlogPost(doc as unknown as Record<string, unknown>)
+        if (!isScheduledPostDue(parsed, nowMs)) continue
+
+        const publishIso = parsed.scheduledAt || new Date(nowMs).toISOString()
+        const publishDateKey = toIstDateKey(publishIso) || parsed.date || todayIsoDate()
+
+        await payload.update({
+          collection: 'blog-posts',
+          id: parsed.id,
+          data: {
+            status: 'published',
+            published: true,
+            publishedAt: publishIso,
+            date: publishDateKey,
+            scheduledAt: '',
+          },
+          overrideAccess: true,
+        })
+        if (parsed.slug) promotedSlugs.push(parsed.slug)
+      }
+
+      lastScheduleCheckMs = Date.now()
+      return {
+        promotedCount: promotedSlugs.length,
+        promotedSlugs,
+      }
+    } catch {
+      return { promotedCount: 0, promotedSlugs: [] }
+    } finally {
+      inFlightScheduleCheck = null
+    }
+  })()
+
+  return inFlightScheduleCheck
 }
 
-export async function getPublishedBlogPosts(): Promise<BlogPost[]> {
+export const getPublishedBlogPosts = cache(async (): Promise<BlogPost[]> => {
   try {
     const payload = await getPayload({ config })
     await ensureDefaultBlogsSeeded(payload)
+    await publishDueScheduledPosts(payload)
 
     const [result, authorMap] = await Promise.all([
       payload.find({
@@ -193,8 +281,7 @@ export async function getPublishedBlogPosts(): Promise<BlogPost[]> {
           and: [
             { published: { equals: true } },
             { deleted: { not_equals: true } },
-            { status: { not_equals: 'deleted' } },
-            { status: { not_equals: 'unpublished' } },
+            { status: { equals: 'published' } },
           ],
         },
         sort: '-date',
@@ -234,49 +321,51 @@ export async function getPublishedBlogPosts(): Promise<BlogPost[]> {
   } catch {
     return defaultPosts
   }
-}
+})
 
-export async function getPublishedBlogPostBySlug(slug: string): Promise<BlogPost | null> {
-  try {
-    const payload = await getPayload({ config })
-    await ensureDefaultBlogsSeeded(payload)
+export const getPublishedBlogPostBySlug = cache(
+  async (slug: string): Promise<BlogPost | null> => {
+    try {
+      const payload = await getPayload({ config })
+      await ensureDefaultBlogsSeeded(payload)
+      await publishDueScheduledPosts(payload)
 
-    const [result, authorMap] = await Promise.all([
-      payload.find({
-        collection: 'blog-posts',
-        where: {
-          and: [
-            { slug: { equals: slug } },
-            { published: { equals: true } },
-            { deleted: { not_equals: true } },
-            { status: { not_equals: 'deleted' } },
-            { status: { not_equals: 'unpublished' } },
-          ],
-        },
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      }),
-      getPublicAuthorProfilesMap(),
-    ])
+      const [result, authorMap] = await Promise.all([
+        payload.find({
+          collection: 'blog-posts',
+          where: {
+            and: [
+              { slug: { equals: slug } },
+              { published: { equals: true } },
+              { deleted: { not_equals: true } },
+              { status: { equals: 'published' } },
+            ],
+          },
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        }),
+        getPublicAuthorProfilesMap(),
+      ])
 
-    const doc = result.docs[0]
-    if (!doc) return null
+      const doc = result.docs[0]
+      if (!doc) return null
 
-    const parsed = parseCMSBlogPost(doc as unknown as Record<string, unknown>)
-    const linked = parsed.authorUserId ? authorMap.get(parsed.authorUserId) : undefined
-    const profile: BlogAuthorProfile | undefined = linked
-      ? {
-          ...linked,
-          name: parsed.author && parsed.author !== 'NextAd Team' ? parsed.author : linked.name,
-          avatar: parsed.authorImage || linked.avatar,
-        }
-      : undefined
-    return toFrontendBlogPost(parsed, profile)
-  } catch {
-    return defaultPosts.find((post) => post.slug === slug) ?? null
-  }
-}
+      const parsed = parseCMSBlogPost(doc as unknown as Record<string, unknown>)
+      const linked = parsed.authorUserId ? authorMap.get(parsed.authorUserId) : undefined
+      const profile: BlogAuthorProfile | undefined = linked
+        ? {
+            ...linked,
+            name: parsed.author && parsed.author !== 'NextAd Team' ? parsed.author : linked.name,
+            avatar: parsed.authorImage || linked.avatar,
+          }
+        : undefined
+      return toFrontendBlogPost(parsed, profile)
+    } catch {
+      return defaultPosts.find((post) => post.slug === slug) ?? null
+    }
+  },
+)
 
 export async function getPublishedBlogPostsByAuthor(
   author: PublicAuthorProfile,
@@ -298,6 +387,7 @@ export async function getPublishedBlogPostsByAuthor(
 export async function getAllAdminBlogPosts(): Promise<CMSBlogPost[]> {
   const payload = await getPayload({ config })
   await ensureDefaultBlogsSeeded(payload)
+  await publishDueScheduledPosts(payload)
 
   const result = await payload.find({
     collection: 'blog-posts',
@@ -328,6 +418,7 @@ export function computeBlogStats(
   targetDate = todayIsoDate(),
 ): BlogStatsResponse {
   let publishedAll = 0
+  let scheduledAll = 0
   let unpublishedAll = 0
   let deletedAll = 0
   let publishedToday = 0
@@ -336,6 +427,11 @@ export function computeBlogStats(
   for (const post of posts) {
     if (post.deleted || post.status === 'deleted') {
       deletedAll += 1
+      continue
+    }
+
+    if (post.status === 'scheduled') {
+      scheduledAll += 1
       continue
     }
 
@@ -366,8 +462,9 @@ export function computeBlogStats(
       unpublished: unpublishedToday,
     },
     allTime: {
-      total: publishedAll + unpublishedAll + deletedAll,
+      total: publishedAll + scheduledAll + unpublishedAll + deletedAll,
       published: publishedAll,
+      scheduled: scheduledAll,
       unpublished: unpublishedAll,
       deleted: deletedAll,
     },

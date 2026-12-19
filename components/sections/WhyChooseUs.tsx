@@ -162,11 +162,10 @@ function PrincipleVisual({
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
                 <motion.div
-                  className={`h-full rounded-full ${
-                    row.winner
-                      ? "bg-gradient-to-r from-[#F3292C] to-[#FF9B00] shadow-[0_0_16px_rgba(255,155,0,0.5)]"
-                      : "bg-white/25"
-                  }`}
+                  className={`h-full rounded-full ${row.winner
+                    ? "bg-gradient-to-r from-[#F3292C] to-[#FF9B00] shadow-[0_0_16px_rgba(255,155,0,0.5)]"
+                    : "bg-white/25"
+                    }`}
                   initial={{ width: "12%" }}
                   animate={{ width: play ? row.width : "12%" }}
                   transition={{ duration: 0.75, delay: i * 0.12, ease: EASE }}
@@ -371,7 +370,7 @@ function PrincipleVisual({
               cx={pt.cx}
               cy={pt.cy}
               r={4.5}
-              fill="#071126"
+              fill="#071126s"
               stroke="#FF9B00"
               strokeWidth={2}
               initial={{ scale: 0.6, opacity: 0.4 }}
@@ -505,8 +504,8 @@ function ListRow({
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-[#030814] transition-all duration-300 ${isActive
-            ? "border-[#FF9B00] text-[#FF9B00] shadow-[0_0_24px_rgba(255,155,0,0.45)]"
-            : "border-white/15 text-white/50 group-hover:text-white/80"
+          ? "border-[#FF9B00] text-[#FF9B00] shadow-[0_0_24px_rgba(255,155,0,0.45)]"
+          : "border-white/15 text-white/50 group-hover:text-white/80"
           }`}
       >
         <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
@@ -535,11 +534,11 @@ function ListRow({
 /* ------------------------------------------------------------------ */
 function Background({ q }: { q: MotionValue<number> }) {
   const stops = [0, 1, 2, 3, 4];
-  const redLeft = useTransform(q, stops, ["58%", "70%", "54%", "72%", "60%"]);
-  const redTop = useTransform(q, stops, ["20%", "55%", "70%", "30%", "50%"]);
+  const redX = useTransform(q, stops, ["58vw", "70vw", "54vw", "72vw", "60vw"]);
+  const redY = useTransform(q, stops, ["20vh", "55vh", "70vh", "30vh", "50vh"]);
   const redOpacity = useTransform(q, stops, [0.3, 0.14, 0.3, 0.14, 0.3]);
-  const orangeLeft = useTransform(q, stops, ["78%", "56%", "76%", "52%", "74%"]);
-  const orangeTop = useTransform(q, stops, ["70%", "30%", "25%", "68%", "28%"]);
+  const orangeX = useTransform(q, stops, ["78vw", "56vw", "76vw", "52vw", "74vw"]);
+  const orangeY = useTransform(q, stops, ["70vh", "30vh", "25vh", "68vh", "28vh"]);
   const orangeOpacity = useTransform(q, stops, [0.12, 0.26, 0.12, 0.26, 0.12]);
 
   const mask = "radial-gradient(ellipse 85% 75% at 60% 50%, #000 25%, transparent 78%)";
@@ -557,12 +556,26 @@ function Background({ q }: { q: MotionValue<number> }) {
         }}
       />
       <motion.div
-        className="absolute h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F3292C] blur-[170px]"
-        style={{ left: redLeft, top: redTop, opacity: redOpacity }}
+        className="absolute left-0 top-0 -ml-[310px] -mt-[310px] h-[620px] w-[620px] rounded-full"
+        style={{
+          x: redX,
+          y: redY,
+          opacity: redOpacity,
+          willChange: "transform",
+          background:
+            "radial-gradient(circle, rgba(243,41,44,0.95) 0%, rgba(243,41,44,0.35) 38%, transparent 72%)",
+        }}
       />
       <motion.div
-        className="absolute h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF9B00] blur-[170px]"
-        style={{ left: orangeLeft, top: orangeTop, opacity: orangeOpacity }}
+        className="absolute left-0 top-0 -ml-[280px] -mt-[280px] h-[560px] w-[560px] rounded-full"
+        style={{
+          x: orangeX,
+          y: orangeY,
+          opacity: orangeOpacity,
+          willChange: "transform",
+          background:
+            "radial-gradient(circle, rgba(255,155,0,0.95) 0%, rgba(255,155,0,0.35) 38%, transparent 72%)",
+        }}
       />
       {/* Soft vignette so the edges settle into the page */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
@@ -594,7 +607,7 @@ function Heading({ reduceMotion = false }: { reduceMotion?: boolean }) {
       </p>
       <h2
         id="why-nextad-heading"
-        className="mt-4 font-[family-name:var(--font-playfair)] text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl xl:text-[42px]"
+        className="mt-4 font-[family-name:var(--font-playfair)] text-[1.85rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl xl:text-[42px]"
       >
         Five principles behind every campaign.
       </h2>
@@ -617,11 +630,11 @@ function SimpleCard({ value, index }: { value: Value; index: number }) {
   const [play, setPlay] = useState(false);
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 24 }}
+      whileInView={{ y: 0 }}
       onViewportEnter={() => setPlay(true)}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.7, ease: EASE }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.55, ease: EASE }}
     >
       <CardBody value={value} index={index} play={play} />
     </motion.div>
@@ -734,11 +747,23 @@ export default function WhyChooseUs({
         <section
           id="why-nextad"
           aria-labelledby="why-nextad-heading"
-          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10"
+          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-4 py-16 text-white sm:px-8 sm:py-24 lg:px-10"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full bg-[#F3292C]/14 blur-[160px]" />
-            <div className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full bg-[#FF9B00]/10 blur-[160px]" />
+            <div
+              className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(243,41,44,0.16) 0%, transparent 70%)",
+              }}
+            />
+            <div
+              className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(255,155,0,0.12) 0%, transparent 70%)",
+              }}
+            />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
           </div>
 
@@ -760,11 +785,11 @@ export default function WhyChooseUs({
                 return (
                   <motion.div
                     key={label}
-                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 0.55, delay: index * 0.06, ease: EASE }}
-                    className="rounded-2xl border border-white/10 bg-[#0B1530]/70 p-6 backdrop-blur-sm transition-colors hover:border-[#FF9B00]/35 sm:p-7"
+                    initial={reduceMotion ? false : { y: 16 }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{ duration: 0.45, delay: index * 0.05, ease: EASE }}
+                    className="rounded-2xl border border-white/10 bg-[#0B1530]/70 p-4 backdrop-blur-sm transition-colors hover:border-[#FF9B00]/35 sm:p-7"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3.5">
@@ -804,11 +829,23 @@ export default function WhyChooseUs({
         <section
           id="why-nextad"
           aria-labelledby="why-nextad-heading"
-          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24"
+          className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-4 py-16 sm:px-8 sm:py-24"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full bg-[#F3292C]/14 blur-[160px]" />
-            <div className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full bg-[#FF9B00]/10 blur-[160px]" />
+            <div
+              className="absolute -left-24 top-12 h-[420px] w-[420px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(243,41,44,0.16) 0%, transparent 70%)",
+              }}
+            />
+            <div
+              className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(255,155,0,0.12) 0%, transparent 70%)",
+              }}
+            />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
           </div>
           <div className="relative z-10 mx-auto max-w-4xl">

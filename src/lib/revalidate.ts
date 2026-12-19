@@ -18,6 +18,7 @@ function safeRevalidatePath(path: string, type?: "page" | "layout") {
 
 export function revalidateBlogRoutes(slug?: string) {
   safeRevalidateTag("blogs");
+  safeRevalidatePath("/");
   safeRevalidatePath("/blog");
   safeRevalidatePath("/sitemap.xml");
   if (slug) {
@@ -57,8 +58,10 @@ export function revalidateOwnerRoutes() {
 
 export function revalidateContactFormRoutes() {
   safeRevalidateTag("contact-form");
+  safeRevalidatePath("/", "layout");
   safeRevalidatePath("/");
   safeRevalidatePath("/contact-us");
+  safeRevalidatePath("/faq");
 }
 
 export function revalidateAuthorRoutes(slug?: string) {

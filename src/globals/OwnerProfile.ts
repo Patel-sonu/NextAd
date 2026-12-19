@@ -40,6 +40,9 @@ export const OwnerProfile: GlobalConfig = {
     { name: 'role', type: 'text', defaultValue: defaultOwnerProfile.role },
     { name: 'company', type: 'text', defaultValue: defaultOwnerProfile.company },
     { name: 'location', type: 'text', defaultValue: defaultOwnerProfile.location },
+    { name: 'phone', type: 'text', defaultValue: '' },
+    { name: 'whatsappNumber', type: 'text', defaultValue: '' },
+    { name: 'email', type: 'text', defaultValue: '' },
     {
       name: 'experienceYears',
       type: 'text',

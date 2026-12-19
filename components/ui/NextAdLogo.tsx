@@ -217,9 +217,8 @@ export default function NextAdLogo({
         </svg>
         {showTagline && (
           <span
-            className={`mt-1 text-[8px] font-bold uppercase tracking-[0.24em] ${
-              variant === "dark" ? "text-white/75" : "text-[#071B3A]/75"
-            }`}
+            className={`mt-1 text-[8px] font-bold uppercase tracking-[0.24em] ${variant === "dark" ? "text-white/75" : "text-[#071B3A]/75"
+              }`}
           >
             Grow Beyond Limits.
           </span>

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -12,7 +12,6 @@ import {
   Loader2,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Send,
   ShieldCheck,
@@ -24,6 +23,8 @@ import {
   type ContactFormSettings,
 } from "@/data/contactForm";
 import { siteConfig } from "@/src/lib/siteConfig";
+import type { PublicContactDetails } from "@/src/lib/inquiries";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -33,7 +34,7 @@ const SIGNAL_ARCS = [
   { d: "M -40 540 Q 340 440 740 520 T 1480 460", dur: 8, delay: 3 },
 ];
 
-function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
+function ContactSpecialBackground({ active }: { active: boolean }) {
   return (
     <div
       aria-hidden="true"
@@ -64,20 +65,28 @@ function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
 
       {/* Drifting ambient glows */}
       <motion.div
-        animate={reduceMotion ? undefined : { x: [0, 70, 0], y: [0, 45, 0] }}
+        animate={active ? { x: [0, 70, 0], y: [0, 45, 0] } : undefined}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -left-24 top-12 h-[460px] w-[460px] rounded-full bg-[#14B8A6]/18 blur-[150px]"
+        className="absolute -left-24 top-12 h-[460px] w-[460px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(20,184,166,0.2) 0%, transparent 70%)",
+        }}
       />
       <motion.div
-        animate={reduceMotion ? undefined : { x: [0, -60, 0], y: [0, -40, 0] }}
+        animate={active ? { x: [0, -60, 0], y: [0, -40, 0] } : undefined}
         transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -right-24 bottom-0 h-[480px] w-[480px] rounded-full bg-[#F3292C]/14 blur-[150px]"
+        className="absolute -right-24 bottom-0 h-[480px] w-[480px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(243,41,44,0.16) 0%, transparent 70%)",
+        }}
       />
 
       {/* Concentric signal pulse rings */}
-      <div className="absolute left-[18%] top-[28%] hidden h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 lg:block">
+      <div className="absolute left-[18%] top-[18%] h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 sm:top-[24%] sm:h-[420px] sm:w-[420px] lg:top-[28%] lg:h-[520px] lg:w-[520px]">
         {[0, 1, 2].map((i) =>
-          reduceMotion ? (
+          !active ? (
             <span
               key={i}
               className="absolute inset-0 rounded-full border border-[#2DD4BF]/15"
@@ -122,7 +131,7 @@ function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
               stroke="rgba(45, 212, 191, 0.12)"
               strokeWidth={1.2}
             />
-            {!reduceMotion && (
+            {active && (
               <motion.path
                 d={arc.d}
                 fill="none"
@@ -148,14 +157,35 @@ function ContactSpecialBackground({ reduceMotion }: { reduceMotion: boolean }) {
 export default function ContactSection({
   isPage = false,
   variant = "full",
+  initialContact,
 }: {
   isPage?: boolean;
   variant?: "full" | "compact";
+  initialContact?: PublicContactDetails;
 }) {
   const isCompact = variant === "compact";
   const reduceMotion = !!useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgInView = useInView(sectionRef, { amount: "some" });
   const [formConfig, setFormConfig] = useState<ContactFormSettings>(
     DEFAULT_CONTACT_FORM_SETTINGS,
+  );
+  const [liveContact, setLiveContact] = useState<PublicContactDetails>(
+    initialContact ?? {
+      email: siteConfig.email,
+      phoneDisplay: siteConfig.phoneDisplay,
+      phoneHref: siteConfig.phoneHref,
+      whatsappNumber: siteConfig.whatsappNumber,
+      addressDisplay: siteConfig.address.display,
+      mapsUrl: siteConfig.address.mapsUrl,
+      openingHours: siteConfig.openingHours,
+      social: {
+        linkedin: siteConfig.social.linkedin,
+        instagram: siteConfig.social.instagram,
+        facebook: siteConfig.social.facebook,
+        extraLinks: [],
+      },
+    },
   );
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<{
@@ -171,7 +201,13 @@ export default function ContactSection({
       signal: controller.signal,
     })
       .then((res) =>
-        res.ok ? (res.json() as Promise<Partial<ContactFormSettings>>) : null,
+        res.ok
+          ? (res.json() as Promise<
+              Partial<ContactFormSettings> & {
+                contact?: PublicContactDetails;
+              }
+            >)
+          : null,
       )
       .then((data) => {
         if (!controller.signal.aborted && data) {
@@ -185,7 +221,24 @@ export default function ContactSection({
             customFields: Array.isArray(data.customFields)
               ? data.customFields
               : [],
+            whatsappNumber:
+              typeof data.whatsappNumber === "string"
+                ? data.whatsappNumber
+                : "",
+            founderWhatsappNumber: "",
+            contactPhone: "",
+            contactEmail: "",
+            addressDisplay: "",
+            mapsUrl: "",
+            openingHours: "",
+            linkedinUrl: "",
+            instagramUrl: "",
+            facebookUrl: "",
+            socialLinks: [],
           });
+          if (data.contact) {
+            setLiveContact(data.contact);
+          }
         }
       })
       .catch(() => {
@@ -247,6 +300,7 @@ export default function ContactSection({
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
       className={`relative isolate overflow-hidden border-t border-white/10 bg-[#072027] text-white selection:bg-[#F3292C] selection:text-white ${
@@ -255,9 +309,9 @@ export default function ContactSection({
           : "py-24 sm:py-28"
       }`}
     >
-      <ContactSpecialBackground reduceMotion={reduceMotion} />
+      <ContactSpecialBackground active={!reduceMotion && bgInView} />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-6 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
         {isPage && (
           <nav
             aria-label="Breadcrumb"
@@ -276,10 +330,10 @@ export default function ContactSection({
         <div className="grid grid-cols-1 items-stretch gap-14 lg:grid-cols-2 lg:gap-24 xl:gap-32">
           {/* LEFT COLUMN: Agency pitch & clickable direct routes */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease: EASE }}
+            initial={reduceMotion ? false : { y: 18 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.55, ease: EASE }}
             className="flex h-full flex-col"
           >
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-[#FF9B00] backdrop-blur-md">
@@ -288,7 +342,7 @@ export default function ContactSection({
 
             <HeadingTag
               id="contact-heading"
-              className="mt-5 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl"
+              className="mt-5 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-tight tracking-tight text-white sm:text-5xl"
             >
               Discuss Your{" "}
               <span className="bg-gradient-to-r from-[#F3292C] via-[#FF6036] to-[#FF9B00] bg-clip-text text-transparent">
@@ -303,18 +357,18 @@ export default function ContactSection({
             {/* Direct Contact Cards (All clickable links) */}
             <div className="mt-10 space-y-4">
               {/* WhatsApp Link */}
-              {siteConfig.whatsappNumber && (
+              {liveContact.whatsappNumber && (
                 <a
-                  href={siteConfig.whatsappUrl(
+                  href={`https://wa.me/${liveContact.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
                     "Hi NextAd, I'd like to discuss our growth plan.",
-                  )}
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center justify-between gap-4 rounded-xl border border-white/20 bg-white/[0.08] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/20 text-[#25D366]">
-                      <MessageCircle size={24} aria-hidden="true" />
+                      <WhatsAppIcon size={22} aria-hidden="true" />
                     </div>
                     <div>
                       <span className="block text-xs font-semibold text-[#25D366]">
@@ -333,17 +387,17 @@ export default function ContactSection({
 
               {/* Email Link */}
               <a
-                href={`mailto:${siteConfig.email}`}
+                href={`mailto:${liveContact.email}`}
                 className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F3292C]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
               >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F3292C]/20 text-[#F3292C]">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F3292C]/20 text-[#F3292C] sm:h-12 sm:w-12">
                     <Mail size={22} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="block text-xs font-semibold text-white/60">Email</span>
-                    <p className="text-base font-bold text-white transition-colors group-hover:text-[#FF9B00]">
-                      {siteConfig.email}
+                    <p className="break-all text-sm font-bold text-white transition-colors group-hover:text-[#FF9B00] sm:text-base">
+                      {liveContact.email}
                     </p>
                   </div>
                 </div>
@@ -354,10 +408,10 @@ export default function ContactSection({
                 />
               </a>
 
-              {/* Phone Link (shown when configured via NEXT_PUBLIC_CONTACT_PHONE) */}
-              {siteConfig.phoneDisplay && siteConfig.phoneHref && (
+              {/* Phone Link */}
+              {liveContact.phoneDisplay && liveContact.phoneHref && (
                 <a
-                  href={siteConfig.phoneHref}
+                  href={liveContact.phoneHref}
                   className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF9B00]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
                 >
                   <div className="flex items-center gap-4">
@@ -367,7 +421,7 @@ export default function ContactSection({
                     <div>
                       <span className="block text-xs font-semibold text-white/60">Phone</span>
                       <p className="text-base font-bold text-white transition-colors group-hover:text-[#FF9B00]">
-                        {siteConfig.phoneDisplay}
+                        {liveContact.phoneDisplay}
                       </p>
                     </div>
                   </div>
@@ -381,7 +435,7 @@ export default function ContactSection({
 
               {/* Location Link (Google Maps) */}
               <a
-                href={siteConfig.address.mapsUrl}
+                href={liveContact.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
@@ -393,7 +447,7 @@ export default function ContactSection({
                   <div>
                     <span className="block text-xs font-semibold text-white/60">Location</span>
                     <p className="text-base font-bold text-white transition-colors group-hover:text-[#2DD4BF]">
-                      {siteConfig.address.display}
+                      {liveContact.addressDisplay}
                     </p>
                   </div>
                 </div>
@@ -404,7 +458,7 @@ export default function ContactSection({
                 />
               </a>
 
-              {siteConfig.openingHours && (
+              {liveContact.openingHours && (
                 <div className="flex items-center gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
                     <Clock size={22} aria-hidden="true" />
@@ -414,7 +468,7 @@ export default function ContactSection({
                       Hours
                     </span>
                     <p className="text-base font-bold text-white">
-                      {siteConfig.openingHours}
+                      {liveContact.openingHours}
                     </p>
                   </div>
                 </div>
@@ -482,13 +536,13 @@ export default function ContactSection({
 
           {/* RIGHT COLUMN: Larger White Form Card matching sidebar height & width */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
+            initial={reduceMotion ? false : { y: 22 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
             className="flex h-full w-full"
           >
-            <div className="flex h-full w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-8 text-[#071B3A] shadow-2xl sm:p-10 lg:p-12">
+            <div className="flex h-full w-full flex-col rounded-3xl border border-slate-200/80 bg-white p-5 text-[#071B3A] shadow-2xl sm:p-10 lg:p-12">
               <div className="mb-7 border-b border-slate-100 pb-6">
                 <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-extrabold text-[#071B3A] sm:text-3xl lg:text-4xl">
                   Get a Free Initial Review

@@ -175,7 +175,7 @@ export default function BlogExplorer({
 
       <div
         ref={topRef}
-        className="relative z-10 mx-auto max-w-[1600px] scroll-mt-28 px-6 sm:px-8 lg:px-10"
+        className="relative z-10 mx-auto max-w-[1600px] scroll-mt-28 px-4 sm:px-8 lg:px-10"
       >
         <nav
           aria-label="Breadcrumb"
@@ -442,7 +442,7 @@ export default function BlogExplorer({
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-12 text-center text-white backdrop-blur-md">
+              <div className="rounded-2xl border border-white/15 bg-white/10 p-6 text-center text-white backdrop-blur-md sm:p-12">
                 <p className="font-[family-name:var(--font-playfair)] text-2xl font-bold">
                   No matching articles found
                 </p>

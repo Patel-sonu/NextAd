@@ -53,7 +53,7 @@ export default function CMSServicePage({
   return (
     <main className="na-admin-service-live-preview relative isolate min-h-screen overflow-hidden pb-24 pt-28 text-white sm:pt-36" style={{ backgroundColor: background }}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-80" style={{ background: `radial-gradient(ellipse 75% 55% at 15% 12%, ${accent}24, transparent 70%), radial-gradient(ellipse 60% 50% at 92% 78%, ${secondary}16, transparent 70%)` }} />
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-8 lg:px-10">
         <nav aria-label="Breadcrumb" className="mb-9 flex flex-wrap items-center gap-2 text-sm text-white/55">
           <Link href="/" className="hover:text-white">Home</Link><ChevronRight size={14} aria-hidden="true" />
           <Link href="/services" className="hover:text-white">Services</Link><ChevronRight size={14} aria-hidden="true" />
@@ -63,7 +63,7 @@ export default function CMSServicePage({
         <section className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
             {service.eyebrow && <p {...editable('eyebrow')} className="text-xs font-bold uppercase text-white/65" style={{ color: accent }}>{service.eyebrow}</p>}
-            <h1 {...editable('title')} className="mt-5 max-w-3xl font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">{service.title}</h1>
+            <h1 {...editable('title')} className="mt-5 max-w-3xl font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">{service.title}</h1>
             {service.intro && <p {...editable('intro')} className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{service.intro}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/contact-us" className="inline-flex items-center gap-2 rounded-lg bg-[#F3292C] px-5 py-3 text-sm font-bold text-white hover:bg-[#d81e23]">Discuss your goals <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -71,11 +71,11 @@ export default function CMSServicePage({
             </div>
           </div>
           {(service.focus || service.metricLabel || service.metricValue || process.length > 0) && (
-            <div className="relative overflow-hidden rounded-2xl border p-7 sm:p-9" style={{ borderColor: `${accent}35`, backgroundColor: surface }}>
+            <div className="relative overflow-hidden rounded-2xl border p-5 sm:p-9" style={{ borderColor: `${accent}35`, backgroundColor: surface }}>
               <p {...editable('metricLabel')} className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>{service.metricLabel || service.category || 'Service focus'}</p>
               {service.metricValue && <h2 {...editable('metricValue')} className="mt-3 font-[family-name:var(--font-playfair)] text-2xl font-bold">{service.metricValue}</h2>}
               {service.focus && <p {...editable('focus')} className="mt-5 text-sm leading-relaxed text-white/65">{service.focus}</p>}
-              {!!process.length && <div className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3">{process.slice(0, 3).map((step, index) => <div key={`${step.title}-${index}`} className="rounded-lg border border-white/10 p-3"><span className="text-xs font-bold" style={{ color: accent }}>0{index + 1}</span><p className="mt-1 text-xs font-semibold">{step.title}</p></div>)}</div>}
+              {!!process.length && <div className="mt-7 grid grid-cols-1 gap-2 sm:grid-cols-3">{process.slice(0, 3).map((step, index) => <div key={`${step.title}-${index}`} className="rounded-lg border border-white/10 p-3"><span className="text-xs font-bold" style={{ color: accent }}>0{index + 1}</span><p className="mt-1 text-xs font-semibold">{step.title}</p></div>)}</div>}
             </div>
           )}
         </section>
@@ -88,7 +88,7 @@ export default function CMSServicePage({
 
           {!!process.length && <section className="pt-24 sm:pt-32"><header className="mb-8 max-w-3xl"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The process</p><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold sm:text-4xl">Clear steps. Shared progress.</h2></header><div className="grid gap-3 md:grid-cols-3">{process.map((step, index) => <article key={`${step.title}-${index}`} className="rounded-xl border p-5" style={{ borderColor: `${accent}30`, backgroundColor: surface }}><span className="text-xs font-bold" style={{ color: accent }}>STEP 0{index + 1}</span>{step.title && <h3 {...editable('processTitle', index)} className="mt-3 font-semibold">{step.title}</h3>}{step.description && <p {...editable('processDescription', index)} className="mt-2 text-sm leading-relaxed text-white/65">{step.description}</p>}</article>)}</div></section>}
 
-          {!!outcomes.length && <section className="mt-24 grid gap-8 rounded-2xl border p-7 sm:mt-32 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center" style={{ borderColor: `${accent}35`, background: `linear-gradient(135deg, ${surface}, ${background})` }}><h2 className="font-[family-name:var(--font-playfair)] text-3xl font-bold">Useful outcomes, clearly measured.</h2><ul className="space-y-4">{service.outcomes.map((outcome, index) => outcome ? <li key={`${outcome}-${index}`} className="flex gap-3 text-sm leading-relaxed text-white/80"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${accent}25`, color: accent }}><Check size={14} aria-hidden="true" /></span><span {...editable('outcome', index)}>{outcome}</span></li> : null)}</ul></section>}
+          {!!outcomes.length && <section className="mt-20 grid gap-8 rounded-2xl border p-5 sm:mt-32 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center" style={{ borderColor: `${accent}35`, background: `linear-gradient(135deg, ${surface}, ${background})` }}><h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold sm:text-3xl">Useful outcomes, clearly measured.</h2><ul className="space-y-4">{service.outcomes.map((outcome, index) => outcome ? <li key={`${outcome}-${index}`} className="flex gap-3 text-sm leading-relaxed text-white/80"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${accent}25`, color: accent }}><Check size={14} aria-hidden="true" /></span><span {...editable('outcome', index)}>{outcome}</span></li> : null)}</ul></section>}
 
           {!!faqs.length && <section className="mx-auto max-w-4xl pt-24 sm:pt-32"><header className="text-center"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Common questions</p><h2 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-bold sm:text-4xl">Before we get started</h2></header><div className="mt-8 space-y-3">{service.faqs.map((faq, index) => faq.question || faq.answer ? <details key={`${faq.question}-${index}`} className="rounded-xl border px-5 py-4" style={{ borderColor: `${accent}30`, backgroundColor: surface }}><summary {...editable('faqQuestion', index)} className="cursor-pointer font-semibold">{faq.question}</summary>{faq.answer && <p {...editable('faqAnswer', index)} className="pt-3 text-sm leading-relaxed text-white/65">{faq.answer}</p>}</details> : null)}</div><div className="mt-6 text-center"><Link href="/faq" className="inline-flex items-center gap-2 text-sm font-semibold hover:text-white" style={{ color: accent }}>Read all digital marketing FAQs <ArrowRight size={15} aria-hidden="true" /></Link></div></section>}
 

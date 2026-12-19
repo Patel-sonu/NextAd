@@ -203,7 +203,7 @@ export default function CMSBlogPostPage({
       className={`${isEditable ? 'na-admin-blog-live-preview ' : ''}min-h-screen bg-white pb-24 text-[#071B3A] sm:pb-32`}
     >
       <header className="na-blog-hero bg-[#EFF6FF] pb-12 pt-28 sm:pb-16 sm:pt-32">
-        <div className="na-blog-container mx-auto max-w-[1440px] px-6 sm:px-8 lg:px-10">
+        <div className="na-blog-container mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
             className="na-blog-breadcrumb mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:text-sm"
@@ -330,7 +330,7 @@ export default function CMSBlogPostPage({
         </div>
       </header>
 
-      <div className="na-blog-container mx-auto max-w-[1440px] px-6 py-10 sm:px-8 sm:py-14 lg:px-10">
+      <div className="na-blog-container mx-auto max-w-[1440px] px-4 py-8 sm:px-8 sm:py-14 lg:px-10">
         <div className="na-blog-layout grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* MAIN ARTICLE COLUMN */}
           <div className="na-blog-main lg:order-2 lg:col-span-7">

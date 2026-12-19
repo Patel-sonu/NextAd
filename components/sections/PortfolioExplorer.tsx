@@ -105,7 +105,7 @@ export default function PortfolioExplorer({
 
       <div
         ref={topRef}
-        className="relative z-10 mx-auto max-w-[1440px] scroll-mt-28 px-6 sm:px-8 lg:px-10"
+        className="relative z-10 mx-auto max-w-[1440px] scroll-mt-28 px-4 sm:px-8 lg:px-10"
       >
         <nav
           aria-label="Breadcrumb"
@@ -220,7 +220,7 @@ export default function PortfolioExplorer({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-12 text-center text-white backdrop-blur-md">
+          <div className="rounded-2xl border border-white/15 bg-white/10 p-6 text-center text-white backdrop-blur-md sm:p-12">
             <p className="font-[family-name:var(--font-playfair)] text-2xl font-bold">
               No matching portfolio projects found
             </p>

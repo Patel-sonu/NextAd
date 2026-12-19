@@ -10,6 +10,7 @@ import { default as default_portfolioAdminViewServer } from '@/src/components/ad
 import { default as default_ownerAdminViewServer } from '@/src/components/admin/OwnerAdminViewServer'
 import { default as default_usersAdminViewServer } from '@/src/components/admin/UsersAdminViewServer'
 import { default as default_inquiriesAdminViewServer } from '@/src/components/admin/InquiriesAdminViewServer'
+import { default as default_contactDetailsAdminViewServer } from '@/src/components/admin/ContactDetailsAdminViewServer'
 import { default as default_adminLoginView } from '@/src/components/admin/AdminLoginView'
 import { default as default_adminLogoutView } from '@/src/components/admin/AdminLogoutView'
 import { default as default_adminUnauthorizedView } from '@/src/components/admin/AdminUnauthorizedView'
@@ -28,6 +29,7 @@ export const importMap = {
   "/src/components/admin/OwnerAdminViewServer#default": default_ownerAdminViewServer,
   "/src/components/admin/UsersAdminViewServer#default": default_usersAdminViewServer,
   "/src/components/admin/InquiriesAdminViewServer#default": default_inquiriesAdminViewServer,
+  "/src/components/admin/ContactDetailsAdminViewServer#default": default_contactDetailsAdminViewServer,
   "/src/components/admin/AdminLoginView#default": default_adminLoginView,
   "/src/components/admin/AdminLogoutView#default": default_adminLogoutView,
   "/src/components/admin/AdminUnauthorizedView#default": default_adminUnauthorizedView

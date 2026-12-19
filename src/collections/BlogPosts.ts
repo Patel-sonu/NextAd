@@ -23,6 +23,38 @@ export const BlogPosts: CollectionConfig = {
     update: ({ req }) => Boolean(req.user),
   },
   hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (!data) return data
+        if (data.deleted === true || data.status === 'deleted') {
+          return {
+            ...data,
+            status: 'deleted',
+            published: false,
+            scheduledAt: '',
+          }
+        }
+        if (data.status === 'scheduled' && typeof data.scheduledAt === 'string' && data.scheduledAt.trim()) {
+          return {
+            ...data,
+            published: false,
+            scheduledAt: data.scheduledAt.trim(),
+          }
+        }
+        if (data.status === 'scheduled') {
+          return {
+            ...data,
+            status: 'unpublished',
+            published: false,
+            scheduledAt: '',
+          }
+        }
+        return {
+          ...data,
+          scheduledAt: '',
+        }
+      },
+    ],
     afterChange: [
       ({ doc }) => {
         const slug = typeof doc?.slug === 'string' ? doc.slug : undefined
@@ -66,5 +98,6 @@ export const BlogPosts: CollectionConfig = {
     { name: 'deleted', type: 'checkbox', defaultValue: false },
     { name: 'deletedAt', type: 'text' },
     { name: 'publishedAt', type: 'text' },
+    { name: 'scheduledAt', type: 'text', defaultValue: '' },
   ],
 }

@@ -10,13 +10,16 @@ import {
   Camera,
   FolderGit2,
   LoaderCircle,
+  Mail,
   MapPin,
+  Phone,
   Quote,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import SectionBackground from "@/components/ui/SectionBackground";
 import SmartMediaImage from "@/components/ui/SmartMediaImage";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { isDisplayableImage } from "@/data/cmsBlog";
 import {
   defaultOwnerProfile,
@@ -148,7 +151,7 @@ export default function OwnerSection({
       <section
         id="founder"
         aria-labelledby="founder-heading"
-        className={`relative isolate overflow-hidden border-t px-6 py-20 sm:px-8 sm:py-24 lg:px-10 ${
+        className={`relative isolate overflow-hidden border-t px-4 py-16 sm:px-8 sm:py-24 lg:px-10 ${
           isLight
             ? "border-[#071B3A]/10 bg-white text-[#071B3A]"
             : "border-white/10 bg-[#071B3A] text-white"
@@ -162,11 +165,11 @@ export default function OwnerSection({
 
         <div className="relative z-10 mx-auto max-w-[1380px]">
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6, ease: EASE }}
-            className={`flex flex-col items-start gap-6 rounded-3xl border p-6 backdrop-blur-sm sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-10 ${
+            initial={reduceMotion ? false : { y: 16 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className={`flex flex-col items-start gap-6 rounded-3xl border p-5 backdrop-blur-sm sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-10 ${
               isLight
                 ? "border-slate-200 bg-[#F2F4F7]"
                 : "border-white/15 bg-[#0B2249]/85"
@@ -275,7 +278,7 @@ export default function OwnerSection({
       aria-labelledby="founder-heading"
       className={`${
         isEditable ? "na-admin-owner-live-preview " : ""
-      }relative isolate overflow-hidden border-t px-6 py-24 sm:px-8 sm:py-28 lg:px-10 ${
+      }relative isolate overflow-hidden border-t px-4 py-16 sm:px-8 sm:py-28 lg:px-10 ${
         isLight
           ? "border-[#071B3A]/10 bg-white text-[#071B3A]"
           : "border-white/10 bg-[#071B3A] text-white"
@@ -294,10 +297,10 @@ export default function OwnerSection({
       <div className="na-owner-container relative z-10 mx-auto max-w-[1380px]">
         {/* Section header */}
         <motion.div
-          initial={reduceMotion || isEditable ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.65, ease: EASE }}
+          initial={reduceMotion || isEditable ? false : { y: 18 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: EASE }}
           className="na-owner-header max-w-2xl"
         >
           <p
@@ -325,7 +328,7 @@ export default function OwnerSection({
 
           <h2
             id="founder-heading"
-            className={`mt-5 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl ${
+            className={`mt-5 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-[1.12] tracking-tight sm:text-5xl ${
               isLight ? "text-[#071B3A]" : "text-white"
             }`}
           >
@@ -351,10 +354,10 @@ export default function OwnerSection({
         <div className="na-owner-grid mt-12 grid items-start gap-12 lg:grid-cols-12 lg:gap-14 xl:gap-16">
           {/* Left: Big Portrait Photo + Quote */}
           <motion.div
-            initial={reduceMotion || isEditable ? false : { opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, ease: EASE }}
+            initial={reduceMotion || isEditable ? false : { y: 22 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.6, ease: EASE }}
             className="na-owner-left lg:col-span-5"
           >
             <div className="na-owner-portrait-frame relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#FF9B00]/45 via-white/15 to-[#F3292C]/35 p-[1.5px] shadow-[0_32px_90px_-24px_rgba(243,41,44,0.35)]">
@@ -414,7 +417,7 @@ export default function OwnerSection({
                 )}
 
                 {/* Name & role overlay at bottom */}
-                <div className="na-owner-portrait-overlay absolute inset-x-0 bottom-0 p-6 sm:p-7">
+                <div className="na-owner-portrait-overlay absolute inset-x-0 bottom-0 p-4 sm:p-7">
                   <p className="na-owner-location inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FF9B00]">
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     <EditableText
@@ -481,19 +484,61 @@ export default function OwnerSection({
                 </p>
               </div>
             </div>
+            {/* Founder Direct Contact (shown only when configured in Admin -> Owner Profile) */}
+            {(founderProfile.phone || founderProfile.whatsappNumber || founderProfile.email) && (
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {founderProfile.phone && (
+                  <a
+                    href={`tel:${founderProfile.phone.replace(/[^\d+]/g, "")}`}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      isLight
+                        ? "border-slate-200 bg-white text-[#071B3A] hover:border-[#F3292C]"
+                        : "border-white/15 bg-[#0B2249]/85 text-white/90 hover:border-[#FF9B00]"
+                    }`}
+                  >
+                    <Phone className="h-3.5 w-3.5 text-[#FF9B00]" aria-hidden="true" />
+                    <span>{founderProfile.phone}</span>
+                  </a>
+                )}
+                {founderProfile.whatsappNumber && (
+                  <a
+                    href={`https://wa.me/${founderProfile.whatsappNumber.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/45 bg-[#25D366]/15 px-3.5 py-2 text-xs font-semibold text-[#25D366] transition-colors hover:bg-[#25D366] hover:text-white"
+                  >
+                    <WhatsAppIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+                {founderProfile.email && (
+                  <a
+                    href={`mailto:${founderProfile.email}`}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors break-all ${
+                      isLight
+                        ? "border-slate-200 bg-white text-[#071B3A] hover:border-[#F3292C]"
+                        : "border-white/15 bg-[#0B2249]/85 text-white/90 hover:border-[#FF9B00]"
+                    }`}
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-[#F3292C]" aria-hidden="true" />
+                    <span>{founderProfile.email}</span>
+                  </a>
+                )}
+              </div>
+            )}
           </motion.div>
 
           {/* Right: Bio, Metrics, Experience & Projects */}
           <motion.div
-            initial={reduceMotion || isEditable ? false : { opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75, delay: 0.1, ease: EASE }}
+            initial={reduceMotion || isEditable ? false : { y: 22 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.6, delay: 0.06, ease: EASE }}
             className="na-owner-right lg:col-span-7"
           >
             {/* Bio */}
             <div
-              className={`na-owner-bio-card rounded-2xl border p-6 sm:p-8 ${
+              className={`na-owner-bio-card rounded-2xl border p-4 sm:p-8 ${
                 isLight
                   ? "border-slate-200 bg-[#F2F4F7]/80"
                   : "border-white/10 bg-[#0B2249]/85"
@@ -520,7 +565,7 @@ export default function OwnerSection({
 
               {/* Key Highlights */}
               <div
-                className={`na-owner-highlights mt-6 grid grid-cols-3 gap-3 border-t pt-6 sm:gap-5 ${
+                className={`na-owner-highlights mt-6 grid grid-cols-1 gap-2.5 border-t pt-6 sm:grid-cols-3 sm:gap-5 ${
                   isLight ? "border-slate-200" : "border-white/10"
                 }`}
               >
@@ -579,7 +624,7 @@ export default function OwnerSection({
               <div
                 role="tablist"
                 aria-label="Founder background"
-                className={`na-owner-tablist inline-flex rounded-xl border p-1 ${
+                className={`na-owner-tablist flex w-full rounded-xl border p-1 sm:inline-flex sm:w-auto ${
                   isLight
                     ? "border-slate-200 bg-[#F2F4F7]"
                     : "border-white/10 bg-[#0B2249]"
@@ -590,7 +635,7 @@ export default function OwnerSection({
                   role="tab"
                   aria-selected={activeTab === "experience"}
                   onClick={() => setActiveTab("experience")}
-                  className={`na-owner-tab inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] ${
+                  className={`na-owner-tab inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] sm:flex-none sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
                     activeTab === "experience"
                       ? "is-active bg-gradient-to-r from-[#F3292C] to-[#FF6036] text-white shadow-[0_0_20px_rgba(243,41,44,0.4)]"
                       : isLight
@@ -598,7 +643,7 @@ export default function OwnerSection({
                         : "text-white/65 hover:text-white"
                   }`}
                 >
-                  <Briefcase className="h-4 w-4" aria-hidden="true" />
+                  <Briefcase className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                   Work Experience
                 </button>
                 <button
@@ -606,7 +651,7 @@ export default function OwnerSection({
                   role="tab"
                   aria-selected={activeTab === "projects"}
                   onClick={() => setActiveTab("projects")}
-                  className={`na-owner-tab inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] ${
+                  className={`na-owner-tab inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] sm:flex-none sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
                     activeTab === "projects"
                       ? "is-active bg-gradient-to-r from-[#F3292C] to-[#FF6036] text-white shadow-[0_0_20px_rgba(243,41,44,0.4)]"
                       : isLight
@@ -614,7 +659,7 @@ export default function OwnerSection({
                         : "text-white/65 hover:text-white"
                   }`}
                 >
-                  <FolderGit2 className="h-4 w-4" aria-hidden="true" />
+                  <FolderGit2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                   Key Projects
                 </button>
               </div>

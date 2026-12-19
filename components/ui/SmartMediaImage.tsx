@@ -51,6 +51,7 @@ export default function SmartMediaImage({
         alt={alt}
         fill
         priority={priority}
+        decoding={priority ? 'sync' : 'async'}
         unoptimized={unoptimized}
         sizes={sizes ?? '100vw'}
         className={className}

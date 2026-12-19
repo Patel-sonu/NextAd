@@ -137,7 +137,7 @@ export default function CMSPortfolioPage({
       className={`${isEditable ? 'na-admin-portfolio-live-preview ' : ''}min-h-screen bg-[#030814] pb-24 text-white sm:pb-32`}
     >
       <header className="na-pf-hero relative overflow-hidden border-b border-white/10 bg-[#07152E] pb-14 pt-28 sm:pb-20 sm:pt-36">
-        <div className="na-pf-container mx-auto max-w-[1360px] px-6 sm:px-8 lg:px-10">
+        <div className="na-pf-container mx-auto max-w-[1360px] px-4 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
             className="na-pf-breadcrumb mb-7 flex flex-wrap items-center gap-2 text-xs text-white/60 sm:text-sm"
@@ -238,7 +238,7 @@ export default function CMSPortfolioPage({
                     href={item.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#F3292C]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#F3292C] sm:ml-auto"
                   >
                     Visit Project <ExternalLink size={13} aria-hidden="true" />
                   </a>
@@ -291,7 +291,7 @@ export default function CMSPortfolioPage({
         </div>
       </header>
 
-      <div className="na-pf-container mx-auto max-w-[1360px] px-6 py-12 sm:px-8 sm:py-16 lg:px-10">
+      <div className="na-pf-container mx-auto max-w-[1360px] px-4 py-10 sm:px-8 sm:py-16 lg:px-10">
         {/* Key Results Strip */}
         {visibleResults.length > 0 && (
           <section

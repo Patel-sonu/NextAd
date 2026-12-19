@@ -442,6 +442,36 @@ export default function OwnerAdminView({
                 onChange={(e) => update('headingHighlight', e.target.value)}
               />
             </label>
+            <label className="na-admin-field">
+              <span>Founder phone number (optional)</span>
+              <input
+                type="tel"
+                placeholder="+91 98765 00000"
+                value={profile.phone ?? ''}
+                onChange={(e) => update('phone', e.target.value)}
+              />
+              <small>Separate from the website contact number.</small>
+            </label>
+            <label className="na-admin-field">
+              <span>Founder WhatsApp number (optional)</span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                placeholder="919876500000"
+                value={profile.whatsappNumber ?? ''}
+                onChange={(e) => update('whatsappNumber', e.target.value)}
+              />
+              <small>Include country code without &ldquo;+&rdquo; (e.g. 919876500000).</small>
+            </label>
+            <label className="na-admin-field na-admin-field-wide">
+              <span>Founder email (optional)</span>
+              <input
+                type="email"
+                placeholder="founder@nextad.in"
+                value={profile.email ?? ''}
+                onChange={(e) => update('email', e.target.value)}
+              />
+            </label>
           </div>
         </section>
 

@@ -17,7 +17,7 @@ export default function PortfolioCard({ item }: { item: PortfolioItem }) {
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#091731] text-white shadow-[0_14px_34px_rgba(3,8,20,0.4)] transition-[border-color,box-shadow] duration-300 hover:border-[#FF9B00]/50 hover:shadow-[0_22px_50px_rgba(243,41,44,0.18)]"
     >
-      <Link href={`/portfolio/${item.slug}`} className="flex h-full flex-col">
+      <Link href={`/portfolio/${item.slug}`} prefetch={false} className="flex h-full flex-col">
         {/* Uniform 16:10 Cover Image */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0E1930]">
           {hasImage ? (

@@ -86,7 +86,7 @@ export default async function AuthorProfilePage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white pb-24 text-[#071B3A] sm:pb-32">
       <header className="bg-[#EFF6FF] pb-14 pt-28 sm:pb-20 sm:pt-32">
-        <div className="mx-auto max-w-[1440px] px-6 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:text-sm"
@@ -168,7 +168,7 @@ export default async function AuthorProfilePage({ params }: Props) {
         </div>
       </header>
 
-      <section className="mx-auto max-w-[1440px] px-6 pt-14 sm:px-8 lg:px-10">
+      <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-8 sm:pt-14 lg:px-10">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-[#F3292C]">
@@ -194,7 +194,7 @@ export default async function AuthorProfilePage({ params }: Props) {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center sm:p-10">
             <p className="text-base font-medium text-slate-700">
               No published articles from {author.name} yet.
             </p>
