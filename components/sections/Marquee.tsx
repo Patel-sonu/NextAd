@@ -43,11 +43,11 @@ export default function Marquee() {
       {/* Edge fades matching orange */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#FF9B00] to-transparent sm:w-36"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#FF9B00] to-transparent sm:w-20 md:w-36"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-[#FF9B00] to-transparent sm:w-36"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#FF9B00] to-transparent sm:w-20 md:w-36"
       />
 
       <div className="flex items-center overflow-hidden">
@@ -57,11 +57,11 @@ export default function Marquee() {
           }`}
         >
           {items.map((item, index) => (
-            <div key={index} className="mx-5 flex items-center sm:mx-8">
-              <span className="font-[family-name:var(--font-playfair)] text-xl font-extrabold uppercase tracking-widest text-[#071B3A] sm:text-2xl md:text-3xl">
+            <div key={index} className="mx-3 flex items-center sm:mx-8">
+              <span className="font-[family-name:var(--font-playfair)] text-base font-extrabold uppercase tracking-widest text-[#071B3A] sm:text-2xl md:text-3xl">
                 {item}
               </span>
-              <span className="mx-5 text-xl font-black text-[#071B3A] sm:mx-8 sm:text-2xl">
+              <span className="mx-3 text-base font-black text-[#071B3A] sm:mx-8 sm:text-2xl">
                 •
               </span>
             </div>

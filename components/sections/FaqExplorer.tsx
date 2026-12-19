@@ -6,13 +6,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ChevronDown,
-  MessageCircle,
   RotateCcw,
   Search,
   X,
 } from "lucide-react";
 import type { FaqCategory, FaqItem } from "@/data/faq";
 import { siteConfig } from "@/src/lib/siteConfig";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -21,10 +21,13 @@ type FilterCategory = "All" | FaqCategory;
 export default function FaqExplorer({
   items,
   categories,
+  whatsappNumber = siteConfig.whatsappNumber,
 }: {
   items: FaqItem[];
   categories: FaqCategory[];
+  whatsappNumber?: string;
 }) {
+  const activeWhatsapp = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
   const reduceMotion = !!useReducedMotion();
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("All");
@@ -104,7 +107,7 @@ export default function FaqExplorer({
   return (
     <div className="mt-12 grid grid-cols-1 gap-8 lg:mt-16 lg:grid-cols-[310px_minmax(0,1fr)] lg:gap-10">
       {/* Sticky Desktop Sidebar / Mobile Scrollable Chips + Search */}
-      <aside aria-label="Filter FAQs" className="lg:sticky lg:top-28 lg:self-start">
+      <aside aria-label="Filter FAQs" className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <div className="rounded-2xl border border-[#1E3A6D] bg-[#0B1E3F]/90 p-5 shadow-xl backdrop-blur-sm">
           <label
             htmlFor="faq-search"
@@ -188,7 +191,7 @@ export default function FaqExplorer({
       {/* Accordion List + Empty State + Still Have Questions */}
       <div className="min-w-0 space-y-6">
         {filteredItems.length === 0 ? (
-          <div className="rounded-2xl border border-[#1E3A6D] bg-[#0B1E3F] p-8 text-center shadow-xl">
+          <div className="rounded-2xl border border-[#1E3A6D] bg-[#0B1E3F] p-5 text-center shadow-xl sm:p-8">
             <h2 className="font-[family-name:var(--font-playfair)] text-2xl font-bold text-white">
               No matching questions found
             </h2>
@@ -343,16 +346,16 @@ export default function FaqExplorer({
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
 
-              {siteConfig.whatsappNumber && (
+              {activeWhatsapp && (
                 <a
-                  href={siteConfig.whatsappUrl(
+                  href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
                     "Hi NextAd, I have a question from your FAQ page.",
-                  )}
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/45 bg-[#25D366]/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#25D366] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
                 >
-                  <MessageCircle size={16} aria-hidden="true" />
+                  <WhatsAppIcon size={16} aria-hidden="true" />
                   WhatsApp NextAd
                 </a>
               )}

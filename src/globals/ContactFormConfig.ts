@@ -38,5 +38,59 @@ export const ContactFormConfig: GlobalConfig = {
       name: 'customFields',
       type: 'json',
     },
+    {
+      name: 'whatsappNumber',
+      type: 'text',
+      defaultValue: '918922945148',
+    },
+    {
+      name: 'founderWhatsappNumber',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'contactPhone',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'contactEmail',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'addressDisplay',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'mapsUrl',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'openingHours',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'linkedinUrl',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'instagramUrl',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'facebookUrl',
+      type: 'text',
+      defaultValue: '',
+    },
+    {
+      name: 'socialLinks',
+      type: 'json',
+    },
   ],
 }

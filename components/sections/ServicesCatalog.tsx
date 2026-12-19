@@ -72,7 +72,11 @@ export default function ServicesCatalog({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_10%,rgba(99,102,241,0.11),transparent_38%),radial-gradient(ellipse_at_90%_35%,rgba(243,41,44,0.08),transparent_34%)]" />
         <motion.div
-          className="absolute -left-40 top-20 h-[420px] w-[420px] rounded-full bg-indigo-300/20 blur-[120px]"
+          className="absolute -left-40 top-20 h-[420px] w-[420px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(165,180,252,0.24) 0%, transparent 70%)",
+          }}
           animate={
             reduceMotion
               ? undefined
@@ -81,7 +85,11 @@ export default function ServicesCatalog({
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute -right-36 top-[45%] h-[380px] w-[380px] rounded-full bg-orange-200/30 blur-[110px]"
+          className="absolute -right-36 top-[45%] h-[380px] w-[380px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(254,215,170,0.34) 0%, transparent 70%)",
+          }}
           animate={reduceMotion ? undefined : { x: [0, -50, 0], y: [0, 35, 0] }}
           transition={{ duration: 21, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -97,7 +105,7 @@ export default function ServicesCatalog({
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1480px] px-6 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-10">
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 sm:text-sm"
@@ -117,11 +125,11 @@ export default function ServicesCatalog({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: EASE }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-indigo-700 shadow-sm backdrop-blur">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-indigo-700 shadow-sm backdrop-blur sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.16em]">
               <Sparkles size={14} aria-hidden="true" />
               Strategy before activity
             </span>
-            <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight tracking-tight text-[#071B3A] sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-tight tracking-tight text-[#071B3A] sm:text-5xl lg:text-6xl">
               Digital marketing built around your next goal.
             </h1>
             <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -272,9 +280,9 @@ export default function ServicesCatalog({
               {framework.map((item, index) => (
                 <motion.article
                   key={item.step}
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  initial={reduceMotion ? false : { y: 16 }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
                   transition={{
                     duration: 0.45,
                     delay: index * 0.08,

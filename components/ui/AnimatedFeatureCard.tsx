@@ -138,11 +138,11 @@ export default function AnimatedFeatureCard({
   const body = (
     <>
       {/* Icon with pulse rings + badge */}
-      <ItemWrapper {...itemProps} className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <ItemWrapper {...itemProps} className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div
             className={`relative flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F3292C] to-[#FF6036] text-white shadow-[0_0_30px_rgba(243,41,44,0.5)] ${
-              compact ? "h-12 w-12" : "h-14 w-14"
+              compact ? "h-11 w-11 sm:h-12 sm:w-12" : "h-12 w-12 sm:h-14 sm:w-14"
             }`}
           >
             {!reduceMotion && play && (
@@ -161,9 +161,9 @@ export default function AnimatedFeatureCard({
                 />
               </>
             )}
-            <Icon className={compact ? "relative h-6 w-6" : "relative h-7 w-7"} aria-hidden="true" />
+            <Icon className={compact ? "relative h-5 w-5 sm:h-6 sm:w-6" : "relative h-6 w-6 sm:h-7 sm:w-7"} aria-hidden="true" />
           </div>
-          <p className="rounded-full border border-[#FF9B00]/30 bg-[#FF9B00]/10 px-3 py-1 text-sm font-semibold text-[#FF9B00]">
+          <p className="rounded-full border border-[#FF9B00]/30 bg-[#FF9B00]/10 px-2.5 py-1 text-xs font-semibold text-[#FF9B00] sm:px-3 sm:text-sm">
             {badge}
           </p>
         </div>
@@ -174,8 +174,8 @@ export default function AnimatedFeatureCard({
         {...itemProps}
         className={`font-[family-name:var(--font-playfair)] font-bold leading-tight text-white ${
           compact
-            ? "mt-3.5 text-2xl sm:text-3xl xl:text-[34px]"
-            : "mt-5 text-3xl sm:text-4xl"
+            ? "mt-3.5 text-xl sm:text-3xl xl:text-[34px]"
+            : "mt-5 text-2xl sm:text-4xl"
         }`}
       >
         {title}
@@ -269,7 +269,7 @@ export default function AnimatedFeatureCard({
 
         {/* Card surface */}
         <div
-          className={`relative flex h-full flex-col overflow-hidden rounded-[15px] bg-[#071126] p-7 sm:p-9 ${surfaceClassName}`}
+          className={`relative flex h-full flex-col overflow-hidden rounded-[15px] bg-[#071126] p-5 sm:p-9 ${surfaceClassName}`}
         >
           {interactive && (
             <motion.div

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { todayIsoDate } from '@/data/cmsBlog'
@@ -151,105 +152,107 @@ export async function getAllAdminServices(): Promise<CMSService[]> {
   )
 }
 
-export async function getPublishedFrontendServices(): Promise<
-  FrontendServiceItem[]
-> {
-  try {
-    const payload = await getPayload({ config })
-    const allCheck = await payload.find({
-      collection: 'services',
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
+export const getPublishedFrontendServices = cache(
+  async (): Promise<FrontendServiceItem[]> => {
+    try {
+      const payload = await getPayload({ config })
+      const result = await payload.find({
+        collection: 'services',
+        where: {
+          and: [
+            { published: { equals: true } },
+            { deleted: { not_equals: true } },
+            { status: { not_equals: 'deleted' } },
+            { status: { not_equals: 'unpublished' } },
+          ],
+        },
+        sort: 'sortOrder',
+        limit: 200,
+        depth: 0,
+        overrideAccess: true,
+      })
 
-    if (allCheck.totalDocs === 0) {
+      if (result.totalDocs === 0) {
+        const allCheck = await payload.find({
+          collection: 'services',
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        })
+        if (allCheck.totalDocs === 0) {
+          return DEFAULT_FRONTEND_SERVICES
+        }
+        return []
+      }
+
+      const sorted = sortServicesByOrder(
+        result.docs.map((doc) =>
+          parseCMSService(doc as unknown as Record<string, unknown>),
+        ),
+      )
+
+      return sorted.map((svc, idx) => {
+        const firstSectionPoints =
+          svc.sections.find((sec) => sec.points.some(Boolean))?.points.filter(Boolean) ??
+          []
+        const outcomes = svc.outcomes.filter(Boolean)
+        const fallbackPoints = DEFAULT_DELIVERABLES[svc.slug] ?? []
+        const points =
+          outcomes.length > 0
+            ? outcomes.slice(0, 4)
+            : firstSectionPoints.length > 0
+              ? firstSectionPoints.slice(0, 4)
+              : fallbackPoints
+
+        return {
+          id: String(svc.id || svc.slug),
+          slug: svc.slug,
+          title: svc.title,
+          category: svc.category || 'Digital Service',
+          description: svc.description || svc.intro || svc.focus || '',
+          metricLabel: svc.metricLabel || 'Service Focus',
+          metricValue: svc.metricValue || svc.category || 'Measurable Growth',
+          href: `/services/${svc.slug}`,
+          iconKey: resolveServiceIconKey(svc.slug, svc.category),
+          points,
+          sortOrder: svc.sortOrder > 0 ? svc.sortOrder : idx + 1,
+          updatedAt: svc.updatedAt || svc.publishedAt || undefined,
+        }
+      })
+    } catch {
       return DEFAULT_FRONTEND_SERVICES
     }
+  },
+)
 
-    const result = await payload.find({
-      collection: 'services',
-      where: {
-        and: [
-          { published: { equals: true } },
-          { deleted: { not_equals: true } },
-          { status: { not_equals: 'deleted' } },
-          { status: { not_equals: 'unpublished' } },
-        ],
-      },
-      sort: 'sortOrder',
-      limit: 200,
-      depth: 0,
-      overrideAccess: true,
-    })
+export const getPublishedServiceBySlug = cache(
+  async (slug: string): Promise<CMSService | null> => {
+    try {
+      const payload = await getPayload({ config })
+      const result = await payload.find({
+        collection: 'services',
+        where: {
+          and: [
+            { slug: { equals: slug } },
+            { published: { equals: true } },
+            { deleted: { not_equals: true } },
+            { status: { not_equals: 'deleted' } },
+            { status: { not_equals: 'unpublished' } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
 
-    const sorted = sortServicesByOrder(
-      result.docs.map((doc) =>
-        parseCMSService(doc as unknown as Record<string, unknown>),
-      ),
-    )
-
-    return sorted.map((svc, idx) => {
-      const firstSectionPoints =
-        svc.sections.find((sec) => sec.points.some(Boolean))?.points.filter(Boolean) ??
-        []
-      const outcomes = svc.outcomes.filter(Boolean)
-      const fallbackPoints = DEFAULT_DELIVERABLES[svc.slug] ?? []
-      const points =
-        outcomes.length > 0
-          ? outcomes.slice(0, 4)
-          : firstSectionPoints.length > 0
-            ? firstSectionPoints.slice(0, 4)
-            : fallbackPoints
-
-      return {
-        id: String(svc.id || svc.slug),
-        slug: svc.slug,
-        title: svc.title,
-        category: svc.category || 'Digital Service',
-        description: svc.description || svc.intro || svc.focus || '',
-        metricLabel: svc.metricLabel || 'Service Focus',
-        metricValue: svc.metricValue || svc.category || 'Measurable Growth',
-        href: `/services/${svc.slug}`,
-        iconKey: resolveServiceIconKey(svc.slug, svc.category),
-        points,
-        sortOrder: svc.sortOrder > 0 ? svc.sortOrder : idx + 1,
-        updatedAt: svc.updatedAt || svc.publishedAt || undefined,
-      }
-    })
-  } catch {
-    return DEFAULT_FRONTEND_SERVICES
-  }
-}
-
-export async function getPublishedServiceBySlug(
-  slug: string,
-): Promise<CMSService | null> {
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'services',
-      where: {
-        and: [
-          { slug: { equals: slug } },
-          { published: { equals: true } },
-          { deleted: { not_equals: true } },
-          { status: { not_equals: 'deleted' } },
-          { status: { not_equals: 'unpublished' } },
-        ],
-      },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-
-    const doc = result.docs[0]
-    if (!doc) return null
-    return parseCMSService(doc as unknown as Record<string, unknown>)
-  } catch {
-    return null
-  }
-}
+      const doc = result.docs[0]
+      if (!doc) return null
+      return parseCMSService(doc as unknown as Record<string, unknown>)
+    } catch {
+      return null
+    }
+  },
+)
 
 export async function getServiceStats(
   targetDate = todayIsoDate(),

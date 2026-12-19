@@ -111,7 +111,7 @@ const particles = [
 /* ------------------------------------------------------------------ */
 /* Background: grid + drifting glows + orbit rings + particles        */
 /* ------------------------------------------------------------------ */
-function ServicesBackground({ reduceMotion }: { reduceMotion: boolean }) {
+function ServicesBackground({ active }: { active: boolean }) {
   const gridMask =
     "radial-gradient(ellipse 80% 70% at 50% 50%, #000 25%, transparent 78%)";
 
@@ -131,22 +131,30 @@ function ServicesBackground({ reduceMotion }: { reduceMotion: boolean }) {
 
       {/* Drifting brand glows */}
       <motion.div
-        className="absolute -left-40 top-0 h-[560px] w-[560px] rounded-full bg-[#F3292C]/20 blur-[150px]"
-        animate={reduceMotion ? undefined : { x: [0, 80, 0], y: [0, 50, 0] }}
+        className="absolute -left-40 top-0 h-[560px] w-[560px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(243,41,44,0.22) 0%, transparent 70%)",
+        }}
+        animate={active ? { x: [0, 80, 0], y: [0, 50, 0] } : undefined}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
-        className="absolute -right-32 bottom-0 h-[520px] w-[520px] rounded-full bg-[#FF9B00]/15 blur-[150px]"
-        animate={reduceMotion ? undefined : { x: [0, -70, 0], y: [0, -40, 0] }}
+        className="absolute -right-32 bottom-0 h-[520px] w-[520px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,155,0,0.18) 0%, transparent 70%)",
+        }}
+        animate={active ? { x: [0, -70, 0], y: [0, -40, 0] } : undefined}
         transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
       />
 
       {/* Orbit rings, echoing the Hero's orrery */}
-      <div className="absolute right-[-18%] top-1/2 hidden h-[980px] w-[980px] -translate-y-1/2 lg:block">
+      <div className="absolute right-[-45%] top-[24%] h-[420px] w-[420px] -translate-y-1/2 opacity-90 sm:right-[-28%] sm:top-[35%] sm:h-[640px] sm:w-[640px] lg:right-[-18%] lg:top-1/2 lg:h-[980px] lg:w-[980px] lg:opacity-100">
         <motion.svg
           viewBox="0 0 800 800"
           className="absolute inset-0 h-full w-full"
-          animate={reduceMotion ? undefined : { rotate: 360 }}
+          animate={active ? { rotate: 360 } : undefined}
           transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
         >
           <circle cx="400" cy="400" r="380" fill="none" stroke="#FFB347" strokeOpacity="0.16" />
@@ -157,7 +165,7 @@ function ServicesBackground({ reduceMotion }: { reduceMotion: boolean }) {
         <motion.svg
           viewBox="0 0 800 800"
           className="absolute inset-0 h-full w-full"
-          animate={reduceMotion ? undefined : { rotate: -360 }}
+          animate={active ? { rotate: -360 } : undefined}
           transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
         >
           <circle cx="400" cy="400" r="220" fill="none" stroke="#F3292C" strokeOpacity="0.18" />
@@ -173,7 +181,7 @@ function ServicesBackground({ reduceMotion }: { reduceMotion: boolean }) {
           key={i}
           className="absolute rounded-full bg-white/70"
           style={{ top: p.top, left: p.left, width: p.size, height: p.size }}
-          animate={reduceMotion ? { opacity: 0.4 } : { y: [0, -18, 0], opacity: [0.2, 0.9, 0.2] }}
+          animate={active ? { y: [0, -18, 0], opacity: [0.2, 0.9, 0.2] } : { opacity: 0.4 }}
           transition={{ duration: 5 + (i % 3), repeat: Infinity, delay: p.delay, ease: "easeInOut" }}
         />
       ))}
@@ -269,6 +277,7 @@ export default function Services({
 
   const reduceMotion = !!useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const bgInView = useInView(sectionRef, { amount: "some" });
   const inView = useInView(sectionRef, { amount: 0.35 });
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -349,29 +358,29 @@ export default function Services({
       id="services"
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="relative isolate flex min-h-screen scroll-mt-24 items-center overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 sm:px-8 sm:py-24 lg:px-10"
+      className="relative isolate scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#030814] px-4 py-12 sm:px-8 sm:py-20 lg:flex lg:min-h-screen lg:items-center lg:px-10 lg:py-24"
     >
-      <ServicesBackground reduceMotion={reduceMotion} />
+      <ServicesBackground active={!reduceMotion && bgInView} />
 
       <div className="relative z-10 mx-auto w-full max-w-[1380px]">
         <div
-          className="grid items-center gap-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-28"
+          className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[390px_minmax(0,1fr)] xl:gap-28"
           onMouseEnter={() => setHovering(true)}
           onMouseLeave={() => setHovering(false)}
           onFocus={() => setHovering(true)}
           onBlur={() => setHovering(false)}
         >
           {/* Left: heading + service list */}
-          <div>
+          <div className="min-w-0">
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.7, ease: EASE }}
+              initial={reduceMotion ? false : { y: 18 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.55, ease: EASE }}
             >
               <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
                 <span className="relative flex h-2 w-2">
-                  {!reduceMotion && (
+                  {!reduceMotion && bgInView && (
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
                   )}
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
@@ -380,7 +389,7 @@ export default function Services({
               </p>
               <h2
                 id="services-heading"
-                className="mt-5 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl"
+                className="mt-5 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl"
               >
                 Marketing that moves the needle.
               </h2>
@@ -390,79 +399,105 @@ export default function Services({
               </p>
             </motion.div>
 
-            <div
-              role="tablist"
-              aria-label="Core services"
-              aria-orientation="vertical"
-              onKeyDown={onKeyDown}
-              className="-mx-6 mt-10 flex gap-2 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
-            >
-              {visibleTabs.map((service, localIndex) => {
-                const index = slideStart + localIndex;
-                const Icon = getServiceIcon(service.iconKey);
-                const isActive = index === safeActiveIndex;
-                return (
-                  <button
-                    key={service.id}
-                    ref={(el) => {
-                      tabRefs.current[index] = el;
-                    }}
-                    role="tab"
-                    type="button"
-                    id={`service-tab-${service.id}`}
-                    aria-selected={isActive}
-                    aria-controls="service-panel"
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => select(index)}
-                    className={`group relative flex shrink-0 items-center gap-4 overflow-hidden rounded-xl px-4 py-3.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] lg:px-5 lg:py-4 ${isActive
-                        ? "bg-white/10 text-white"
-                        : "text-white/60 hover:bg-white/5 hover:text-white"
-                      }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="service-marker"
-                        aria-hidden="true"
-                        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
-                        className="absolute inset-y-2 left-0 hidden w-1 rounded-full bg-[#F3292C] lg:block"
-                      />
-                    )}
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${isActive
-                          ? "bg-[#F3292C] text-white shadow-[0_0_24px_rgba(243,41,44,0.55)]"
-                          : "bg-white/10 text-white/70 group-hover:text-white"
-                        }`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block whitespace-nowrap text-base font-semibold lg:whitespace-normal">
-                        {service.title}
-                      </span>
-                      <span
-                        className={`mt-0.5 hidden text-sm lg:block ${isActive ? "text-[#FF9B00]" : "text-white/40"
+            <div className="mt-8 lg:mt-10">
+              <div className="flex items-center gap-2 sm:gap-3 lg:block">
+                <button
+                  type="button"
+                  onClick={() => select(safeActiveIndex - 1)}
+                  aria-label="Previous service"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#0A1936] text-white shadow-md transition-colors hover:border-[#FF9B00] hover:bg-[#F3292C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] lg:hidden"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+
+                <div
+                  role="tablist"
+                  aria-label="Core services"
+                  aria-orientation="vertical"
+                  onKeyDown={onKeyDown}
+                  className="flex min-w-0 flex-1 flex-col gap-1"
+                >
+                  {visibleTabs.map((service, localIndex) => {
+                    const index = slideStart + localIndex;
+                    const Icon = getServiceIcon(service.iconKey);
+                    const isActive = index === safeActiveIndex;
+                    return (
+                      <button
+                        key={service.id}
+                        ref={(el) => {
+                          tabRefs.current[index] = el;
+                        }}
+                        role="tab"
+                        type="button"
+                        id={`service-tab-${service.id}`}
+                        aria-selected={isActive}
+                        aria-controls="service-panel"
+                        tabIndex={isActive ? 0 : -1}
+                        onClick={() => select(index)}
+                        className={`group relative w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] sm:gap-4 sm:px-4 sm:py-3.5 lg:px-5 lg:py-4 ${isActive
+                            ? "flex justify-center bg-white/10 text-white lg:justify-start"
+                            : "hidden text-white/60 hover:bg-white/5 hover:text-white lg:flex"
                           }`}
                       >
-                        {service.category}
-                      </span>
-                    </span>
+                        {isActive && (
+                          <motion.span
+                            layoutId="service-marker"
+                            aria-hidden="true"
+                            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
+                            className="absolute inset-y-2 left-0 hidden w-1 rounded-full bg-[#F3292C] lg:block"
+                          />
+                        )}
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 sm:h-10 sm:w-10 ${isActive
+                              ? "bg-[#F3292C] text-white shadow-[0_0_24px_rgba(243,41,44,0.55)]"
+                              : "bg-white/10 text-white/70 group-hover:text-white"
+                            }`}
+                        >
+                          <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold sm:text-base lg:whitespace-normal">
+                            {service.title}
+                          </span>
+                          <span
+                            className={`mt-0.5 hidden text-sm lg:block ${isActive ? "text-[#FF9B00]" : "text-white/40"
+                              }`}
+                          >
+                            {service.category}
+                          </span>
+                        </span>
 
-                    {/* Autoplay progress */}
-                    {isActive && autoplay && (
-                      <motion.span
-                        aria-hidden="true"
-                        style={{ scaleX: progress }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#F3292C] to-[#FF9B00]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+                        {/* Autoplay progress */}
+                        {isActive && autoplay && (
+                          <motion.span
+                            aria-hidden="true"
+                            style={{ scaleX: progress }}
+                            className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#F3292C] to-[#FF9B00]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => select(safeActiveIndex + 1)}
+                  aria-label="Next service"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#0A1936] text-white shadow-md transition-colors hover:border-[#FF9B00] hover:bg-[#F3292C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] lg:hidden"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-2.5 text-center text-xs font-semibold tracking-wider text-white/55 lg:hidden">
+                {String(safeActiveIndex + 1).padStart(2, "0")} / {String(serviceItems.length).padStart(2, "0")}
+              </p>
             </div>
 
             {hasOverflow && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <div className="flex items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-4 lg:mt-5 lg:justify-between">
+                <div className="hidden items-center gap-2 lg:flex">
                   <button
                     type="button"
                     onClick={() => goSlide(-1)}
@@ -499,11 +534,11 @@ export default function Services({
 
           {/* Right: detail card (shifted right with generous gap from list) */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
-            className="flex items-center lg:justify-end"
+            initial={reduceMotion ? false : { y: 24 }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.6, delay: 0.05, ease: EASE }}
+            className="flex min-w-0 items-center lg:justify-end"
           >
             <AnimatedFeatureCard
               role="tabpanel"
@@ -524,7 +559,7 @@ export default function Services({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Link
                     href={active.href}
-                    className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#F3292C] to-[#E01E21] px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(243,41,44,0.45)] transition-all duration-300 hover:shadow-[0_0_44px_rgba(243,41,44,0.75)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+                    className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#F3292C] to-[#E01E21] px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(243,41,44,0.45)] transition-all duration-300 hover:shadow-[0_0_44px_rgba(243,41,44,0.75)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] sm:w-auto"
                   >
                     View service details
                     <ArrowRight
@@ -532,12 +567,6 @@ export default function Services({
                       aria-hidden="true"
                       className="transition-transform duration-200 group-hover:translate-x-1"
                     />
-                  </Link>
-                  <Link
-                    href="/contact-us"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white/90 transition-colors duration-200 hover:border-[#FF9B00]/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-                  >
-                    Talk to our team
                   </Link>
                 </div>
               }

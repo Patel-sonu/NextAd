@@ -67,6 +67,7 @@ const steps: ProcessStep[] = [
 export default function Process() {
   const reduceMotion = !!useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const bgInView = useInView(sectionRef, { amount: "some" });
   const inView = useInView(sectionRef, { once: true, amount: 0.25 });
   const activeInView = useInView(sectionRef, { amount: 0.35 });
 
@@ -89,7 +90,7 @@ export default function Process() {
       id="process"
       ref={sectionRef}
       aria-labelledby="process-heading"
-      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-6 py-20 text-white sm:px-8 sm:py-24"
+      className="relative isolate overflow-hidden border-t border-white/10 bg-[#030814] px-4 py-16 text-white sm:px-8 sm:py-24"
     >
       {/* Background: matches Hero / Services / WhyChooseUs */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -103,23 +104,37 @@ export default function Process() {
             WebkitMaskImage: gridMask,
           }}
         />
-        <div className="absolute left-1/4 top-12 h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[#F3292C]/15 blur-[160px]" />
-        <div className="absolute bottom-0 right-1/4 h-[420px] w-[420px] translate-x-1/2 rounded-full bg-[#FF9B00]/12 blur-[160px]" />
+        <div
+          className="absolute left-1/4 top-12 h-[440px] w-[440px] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(243,41,44,0.18) 0%, transparent 70%)",
+          }}
+        />
+        <div
+          className="absolute bottom-0 right-1/4 h-[420px] w-[420px] translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255,155,0,0.14) 0%, transparent 70%)",
+          }}
+        />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,#030814_100%)]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Header */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, ease: EASE }}
+          initial={reduceMotion ? false : { y: 18 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: EASE }}
           className="mx-auto max-w-2xl text-center"
         >
           <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white/80 backdrop-blur-sm">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+              {!reduceMotion && bgInView && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3292C] opacity-75" />
+              )}
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F3292C]" />
             </span>
             <span className="text-[#FF9B00]">Our process</span>
@@ -127,7 +142,7 @@ export default function Process() {
 
           <h2
             id="process-heading"
-            className="mt-5 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl"
+            className="mt-5 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl"
           >
             A Clear Path from{" "}
             <span className="bg-gradient-to-r from-[#F3292C] via-[#FF6036] to-[#FF9B00] bg-clip-text text-transparent">
@@ -156,12 +171,12 @@ export default function Process() {
             return (
               <motion.li
                 key={step.title}
-                initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                initial={reduceMotion ? false : { y: 20 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{
-                  duration: 0.55,
-                  delay: reduceMotion ? 0 : index * 0.1,
+                  duration: 0.45,
+                  delay: reduceMotion ? 0 : index * 0.06,
                   ease: EASE,
                 }}
                 onMouseEnter={() => setActiveStep(index)}
@@ -170,7 +185,7 @@ export default function Process() {
                   setActiveStep(index);
                 }}
                 onBlur={() => setPaused(false)}
-                className="relative flex gap-5 lg:flex-col lg:gap-0"
+                className="relative flex gap-3.5 sm:gap-5 lg:flex-col lg:gap-0"
               >
                 {/* Node + Connector rail */}
                 <div className="relative flex shrink-0 flex-col items-center lg:mb-6 lg:w-full">
@@ -194,7 +209,7 @@ export default function Process() {
                       />
 
                       {/* Traveling light pulse moving across each segment */}
-                      {!reduceMotion && inView && (
+                      {!reduceMotion && bgInView && (
                         <motion.span
                           className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white to-[#FF9B00]"
                           initial={{ x: "-100%", opacity: 0 }}
@@ -241,7 +256,7 @@ export default function Process() {
                     aria-current={isActive ? "step" : undefined}
                     whileHover={reduceMotion ? undefined : { scale: 1.08 }}
                     transition={{ type: "spring", stiffness: 360, damping: 22 }}
-                    className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full border text-sm font-black tabular-nums transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00] ${
+                    className={`relative z-10 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border text-xs sm:text-sm font-black tabular-nums transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00] ${
                       isActive
                         ? "border-[#FF9B00] bg-gradient-to-br from-[#F3292C] to-[#FF6036] text-white shadow-[0_0_28px_rgba(243,41,44,0.65)]"
                         : isLit
@@ -249,7 +264,7 @@ export default function Process() {
                           : "border-white/15 bg-[#071126] text-white/70 hover:border-white/30 hover:text-white"
                     }`}
                   >
-                    {!reduceMotion && isActive && (
+                    {!reduceMotion && bgInView && isActive && (
                       <motion.span
                         aria-hidden="true"
                         className="absolute inset-0 rounded-full border border-[#FF9B00]"
@@ -271,7 +286,7 @@ export default function Process() {
                       : "bg-gradient-to-b from-white/15 via-white/[0.06] to-white/[0.04] hover:from-white/25"
                   }`}
                 >
-                  <div className="relative flex flex-1 flex-col overflow-hidden rounded-[15px] bg-[#071126]/95 p-5 sm:p-6">
+                  <div className="relative flex flex-1 flex-col overflow-hidden rounded-[15px] bg-[#071126]/95 p-4 sm:p-6">
                     {/* Subtle active top glow */}
                     <div
                       aria-hidden="true"
@@ -282,7 +297,7 @@ export default function Process() {
                       }`}
                     />
 
-                    <div className="relative flex items-center justify-between gap-3">
+                    <div className="relative flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors duration-300 ${
                           isActive

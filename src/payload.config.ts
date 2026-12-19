@@ -72,6 +72,11 @@ export default buildConfig({
           path: '/inquiries',
           exact: true,
         },
+        contactDetails: {
+          Component: '/src/components/admin/ContactDetailsAdminViewServer',
+          path: '/contact-details',
+          exact: true,
+        },
       },
     },
     importMap: {

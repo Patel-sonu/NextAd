@@ -14,7 +14,13 @@ if (s3Endpoint) {
 }
 
 const nextConfig = {
+  poweredByHeader: false,
+  compress: true,
+  experimental: {
+    optimizePackageImports: ['framer-motion', 'lucide-react'],
+  },
   images: {
+    minimumCacheTTL: 2592000,
     formats: ['image/avif', 'image/webp'],
     localPatterns: [
       { pathname: '/images/**' },

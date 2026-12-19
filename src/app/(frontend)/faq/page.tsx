@@ -4,6 +4,7 @@ import { ChevronRight, HelpCircle } from "lucide-react";
 import FaqExplorer from "@/components/sections/FaqExplorer";
 import JsonLd from "@/components/ui/JsonLd";
 import { activeFaqCategories, faqItems } from "@/data/faq";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -22,7 +23,8 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const contact = await getPublicContactDetails();
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -46,7 +48,7 @@ export default function FAQPage() {
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={faqJsonLd} />
 
-      <div className="mx-auto max-w-[1380px] px-6 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-10">
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex flex-wrap items-center justify-center gap-2 text-xs text-white/55 sm:text-sm"
@@ -64,7 +66,7 @@ export default function FAQPage() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-[#FF9B00] backdrop-blur-md">
             <HelpCircle size={14} aria-hidden="true" /> Clear Answers
           </span>
-          <h1 className="mt-5 font-[family-name:var(--font-playfair)] text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+          <h1 className="mt-5 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold tracking-tight text-white sm:text-5xl">
             Frequently Asked Questions
           </h1>
           <p className="mt-4 text-base text-gray-300 sm:text-lg">
@@ -73,7 +75,11 @@ export default function FAQPage() {
           </p>
         </div>
 
-        <FaqExplorer items={faqItems} categories={activeFaqCategories} />
+        <FaqExplorer
+          items={faqItems}
+          categories={activeFaqCategories}
+          whatsappNumber={contact.whatsappNumber}
+        />
       </div>
     </div>
   );

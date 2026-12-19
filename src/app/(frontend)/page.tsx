@@ -5,6 +5,7 @@ import Marquee from "@/components/sections/Marquee";
 import Services from "@/components/sections/Services";
 import { getPublishedBlogPosts } from "@/src/lib/blogPosts";
 import { getHeroSectionContent } from "@/src/lib/heroSection";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import { getOwnerProfile } from "@/src/lib/ownerProfile";
 import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
 import { getPublishedFrontendServices } from "@/src/lib/services";
@@ -35,13 +36,19 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function Home() {
-  const [heroContent, publishedServices, ownerProfile, publishedPosts] =
-    await Promise.all([
-      getHeroSectionContent(),
-      getPublishedFrontendServices(),
-      getOwnerProfile(),
-      getPublishedBlogPosts(),
-    ]);
+  const [
+    heroContent,
+    publishedServices,
+    ownerProfile,
+    publishedPosts,
+    contactDetails,
+  ] = await Promise.all([
+    getHeroSectionContent(),
+    getPublishedFrontendServices(),
+    getOwnerProfile(),
+    getPublishedBlogPosts(),
+    getPublicContactDetails(),
+  ]);
 
   return (
     <div className="selection:bg-[#F3292C] selection:text-white">
@@ -52,7 +59,7 @@ export default async function Home() {
       <Process />
       <OwnerSection variant="strip" profile={ownerProfile} />
       <HomeBlogTeaser posts={publishedPosts} />
-      <ContactSection variant="compact" />
+      <ContactSection variant="compact" initialContact={contactDetails} />
     </div>
   );
 }

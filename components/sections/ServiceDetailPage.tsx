@@ -228,7 +228,7 @@ export default function ServiceDetailPage({
   const Icon: LucideIcon = service.icon;
   const fadeIn = reduceMotion
     ? false
-    : { opacity: 0, y: 24 };
+    : { y: 18 };
   const reverseHero = detail.layout === "reverse";
   const editorialLayout = detail.layout === "editorial";
   const featuredLayout = detail.layout === "featured";
@@ -268,7 +268,7 @@ export default function ServiceDetailPage({
               key={step.title}
               initial={fadeIn}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: "some" }}
               transition={{
                 duration: 0.45,
                 delay: index * 0.08,
@@ -325,8 +325,10 @@ export default function ServiceDetailPage({
           }}
         />
         <motion.div
-          className="absolute -left-40 top-20 h-[420px] w-[420px] rounded-full blur-[140px]"
-          style={{ backgroundColor: `${detail.accent}32` }}
+          className="absolute -left-40 top-20 h-[420px] w-[420px] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${detail.accent}36 0%, transparent 70%)`,
+          }}
           animate={
             reduceMotion
               ? undefined
@@ -335,8 +337,10 @@ export default function ServiceDetailPage({
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute -right-36 top-[45%] h-[380px] w-[380px] rounded-full blur-[130px]"
-          style={{ backgroundColor: `${detail.secondary}20` }}
+          className="absolute -right-36 top-[45%] h-[380px] w-[380px] rounded-full"
+          style={{
+            background: `radial-gradient(circle, ${detail.secondary}24 0%, transparent 70%)`,
+          }}
           animate={reduceMotion ? undefined : { x: [0, -50, 0], y: [0, 35, 0] }}
           transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -348,7 +352,7 @@ export default function ServiceDetailPage({
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-8 lg:px-10">
         <nav
           aria-label="Breadcrumb"
           className="mb-9 flex flex-wrap items-center gap-2 text-xs text-white/55 sm:text-sm"
@@ -372,14 +376,14 @@ export default function ServiceDetailPage({
             transition={{ duration: 0.65, ease: EASE }}
             className={reverseHero ? "lg:order-2" : undefined}
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/75 backdrop-blur">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75 backdrop-blur sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.16em]">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: detail.accent }}
               />
               {detail.eyebrow}
             </div>
-            <h1 className="mt-6 max-w-3xl font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 max-w-3xl font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
               {detail.title}
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
@@ -416,7 +420,7 @@ export default function ServiceDetailPage({
               }}
             />
             <div
-              className="relative overflow-hidden rounded-3xl border border-white/10 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-9"
+              className="relative overflow-hidden rounded-3xl border border-white/10 p-5 shadow-[0_30px_90px_rgba(0,0,0,0.35)] sm:p-9"
               style={{ backgroundColor: `${detail.surface}E8` }}
             >
               <Icon
@@ -457,7 +461,7 @@ export default function ServiceDetailPage({
                   {detail.focus}
                 </p>
 
-                <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
                   {detail.process.map((step, index) => (
                     <div
                       key={step.title}
@@ -500,7 +504,7 @@ export default function ServiceDetailPage({
           <motion.div
             initial={fadeIn}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.55, ease: EASE }}
             className="max-w-3xl"
           >
@@ -536,7 +540,7 @@ export default function ServiceDetailPage({
                 key={section.title}
                 initial={fadeIn}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: "some" }}
                 whileHover={reduceMotion ? undefined : { y: -5 }}
                 transition={{
                   duration: 0.5,
@@ -622,7 +626,7 @@ export default function ServiceDetailPage({
 
         <section
           aria-labelledby="service-outcomes-heading"
-          className="mt-24 grid gap-8 rounded-3xl border p-7 sm:mt-32 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-12"
+          className="mt-20 grid gap-8 rounded-3xl border p-5 sm:mt-32 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-12"
           style={{
             borderColor: `${detail.accent}30`,
             background: `linear-gradient(135deg, ${detail.surface}E8, ${detail.background}F5)`,
@@ -687,7 +691,7 @@ export default function ServiceDetailPage({
                 key={faq.question}
                 initial={fadeIn}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.4, delay: index * 0.05, ease: EASE }}
                 className="group rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-4 sm:px-6"
                 style={{

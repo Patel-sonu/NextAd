@@ -25,10 +25,27 @@ export interface ContactCustomField {
   active: boolean
 }
 
+export interface SocialLinkItem {
+  id: string
+  label: string
+  url: string
+}
+
 export interface ContactFormSettings {
   serviceFieldLabel: string
   serviceOptions: ContactDropdownOption[]
   customFields: ContactCustomField[]
+  whatsappNumber: string
+  founderWhatsappNumber: string
+  contactPhone: string
+  contactEmail: string
+  addressDisplay: string
+  mapsUrl: string
+  openingHours: string
+  linkedinUrl: string
+  instagramUrl: string
+  facebookUrl: string
+  socialLinks: SocialLinkItem[]
 }
 
 export type ContactInquiryStatus = 'new' | 'contacted' | 'resolved' | 'archived'
@@ -99,10 +116,29 @@ export const DEFAULT_SERVICE_OPTIONS: ContactDropdownOption[] = [
   },
 ]
 
+export const DEFAULT_INQUIRY_WHATSAPP_NUMBER = '918922945148'
+
 export const DEFAULT_CONTACT_FORM_SETTINGS: ContactFormSettings = {
   serviceFieldLabel: 'Primary Service Needed',
   serviceOptions: DEFAULT_SERVICE_OPTIONS,
   customFields: [],
+  whatsappNumber: DEFAULT_INQUIRY_WHATSAPP_NUMBER,
+  founderWhatsappNumber: '',
+  contactPhone: '',
+  contactEmail: '',
+  addressDisplay: '',
+  mapsUrl: '',
+  openingHours: '',
+  linkedinUrl: '',
+  instagramUrl: '',
+  facebookUrl: '',
+  socialLinks: [],
+}
+
+export function sanitizeSocialUrl(value: unknown): string {
+  const url = asString(value).trim()
+  if (!url) return ''
+  return /^https?:\/\//i.test(url) ? url : ''
 }
 
 function asString(value: unknown): string {
@@ -122,9 +158,10 @@ export function parseContactFormSettings(
 ): ContactFormSettings {
   if (!raw || typeof raw !== 'object') {
     return {
-      serviceFieldLabel: DEFAULT_CONTACT_FORM_SETTINGS.serviceFieldLabel,
+      ...DEFAULT_CONTACT_FORM_SETTINGS,
       serviceOptions: DEFAULT_SERVICE_OPTIONS.map((o) => ({ ...o })),
       customFields: [],
+      socialLinks: [],
     }
   }
 
@@ -200,10 +237,40 @@ export function parseContactFormSettings(
         .filter((item): item is ContactCustomField => Boolean(item))
     : []
 
+  const socialLinks: SocialLinkItem[] = Array.isArray(raw.socialLinks)
+    ? raw.socialLinks
+        .map((item, idx) => {
+          if (typeof item !== 'object' || item === null) return null
+          const row = item as Record<string, unknown>
+          const label = asString(row.label).trim()
+          const url = sanitizeSocialUrl(row.url)
+          if (!label || !url) return null
+          return {
+            id: asString(row.id).trim() || `social-${idx + 1}`,
+            label,
+            url,
+          }
+        })
+        .filter((item): item is SocialLinkItem => Boolean(item))
+    : []
+
   return {
     serviceFieldLabel,
     serviceOptions,
     customFields,
+    whatsappNumber:
+      asString(raw.whatsappNumber).replace(/\D/g, '') ||
+      DEFAULT_INQUIRY_WHATSAPP_NUMBER,
+    founderWhatsappNumber: asString(raw.founderWhatsappNumber).replace(/\D/g, ''),
+    contactPhone: asString(raw.contactPhone).trim(),
+    contactEmail: asString(raw.contactEmail).trim(),
+    addressDisplay: asString(raw.addressDisplay).trim(),
+    mapsUrl: asString(raw.mapsUrl).trim(),
+    openingHours: asString(raw.openingHours).trim(),
+    linkedinUrl: sanitizeSocialUrl(raw.linkedinUrl),
+    instagramUrl: sanitizeSocialUrl(raw.instagramUrl),
+    facebookUrl: sanitizeSocialUrl(raw.facebookUrl),
+    socialLinks,
   }
 }
 

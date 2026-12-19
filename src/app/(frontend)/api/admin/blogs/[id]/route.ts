@@ -23,6 +23,7 @@ export async function DELETE(
         deleted: true,
         status: 'deleted',
         published: false,
+        scheduledAt: '',
         deletedAt: new Date().toISOString(),
       },
       overrideAccess: true,

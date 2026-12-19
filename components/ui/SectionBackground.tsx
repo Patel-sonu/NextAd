@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import {
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -26,17 +27,29 @@ function Aurora({ reduce }: { reduce: boolean }) {
       <motion.div
         animate={drift([0, 120, -40, 0], [0, 60, 100, 0])}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -left-40 -top-24 h-[560px] w-[560px] rounded-full bg-[#F3292C]/20 blur-[150px]"
+        className="absolute -left-40 -top-24 h-[560px] w-[560px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(243,41,44,0.22) 0%, transparent 70%)",
+        }}
       />
       <motion.div
         animate={drift([0, -140, 40, 0], [0, 80, -60, 0])}
         transition={{ duration: 32, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -right-32 top-1/3 h-[520px] w-[520px] rounded-full bg-[#FF9B00]/16 blur-[150px]"
+        className="absolute -right-32 top-1/3 h-[520px] w-[520px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,155,0,0.18) 0%, transparent 70%)",
+        }}
       />
       <motion.div
         animate={drift([0, 90, -90, 0], [0, -70, 40, 0])}
         transition={{ duration: 38, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-[-180px] left-1/3 h-[480px] w-[480px] rounded-full bg-[#7B2CFF]/12 blur-[160px]"
+        className="absolute bottom-[-180px] left-1/3 h-[480px] w-[480px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(123,44,255,0.14) 0%, transparent 70%)",
+        }}
       />
     </>
   );
@@ -331,10 +344,13 @@ export default function SectionBackground({
   vignette?: boolean;
   tone?: "dark" | "light";
 }) {
-  const reduce = !!useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: "some" });
+  const reduce = !!useReducedMotion() || !inView;
   const isLight = tone === "light";
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-0 overflow-hidden"
     >

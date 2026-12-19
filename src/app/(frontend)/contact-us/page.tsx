@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContactSection from "@/components/sections/ContactSection";
 import JsonLd from "@/components/ui/JsonLd";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -19,7 +20,8 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getPublicContactDetails();
   const breadcrumbJsonLd = getBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Contact", path: "/contact-us" },
@@ -28,7 +30,7 @@ export default function ContactPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd} />
-      <ContactSection isPage />
+      <ContactSection isPage initialContact={contact} />
     </>
   );
 }

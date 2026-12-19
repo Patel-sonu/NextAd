@@ -22,9 +22,9 @@ export default function ServiceCard({
 
   return (
     <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={reduceMotion ? false : { y: 18 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, amount: "some" }}
       whileHover={reduceMotion ? undefined : { y: -7 }}
       transition={{
         duration: 0.5,
@@ -35,6 +35,7 @@ export default function ServiceCard({
     >
       <Link
         href={service.href}
+        prefetch={false}
         className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-[#071B3A] shadow-[0_12px_35px_rgba(7,27,58,0.07)] transition-[border-color,box-shadow] duration-300 hover:border-indigo-200 hover:shadow-[0_24px_55px_rgba(7,27,58,0.13)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3292C] sm:p-7"
       >
         <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-indigo-50 opacity-70 blur-2xl transition-colors duration-500 group-hover:bg-orange-100" />

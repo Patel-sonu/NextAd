@@ -23,6 +23,7 @@ export async function POST(
         deleted: false,
         status: 'unpublished',
         published: false,
+        scheduledAt: '',
         deletedAt: '',
       },
       overrideAccess: true,

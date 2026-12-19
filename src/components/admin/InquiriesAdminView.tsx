@@ -774,6 +774,69 @@ export default function InquiriesAdminView({
 
       {activeTab === 'form-builder' ? (
         <section className="na-admin-categories-panel">
+          {/* 0. WhatsApp Numbers (Contact / Inquiry vs Founder) */}
+          <div className="na-admin-form na-admin-category-form">
+            <div className="na-admin-form-heading">
+              <div>
+                <h2>WhatsApp Numbers</h2>
+                <p>
+                  Set separate WhatsApp numbers for website inquiries and the founder — no .env edit needed. Include country code (e.g. 919876543210).
+                </p>
+              </div>
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-primary"
+                disabled={savingConfig}
+                onClick={() =>
+                  void persistFormConfig(formConfig, 'WhatsApp numbers saved.')
+                }
+              >
+                {savingConfig ? (
+                  <LoaderCircle className="na-admin-spinner" size={15} />
+                ) : (
+                  <Save size={15} aria-hidden="true" />
+                )}
+                <span>Save Numbers</span>
+              </button>
+            </div>
+
+            <div className="na-admin-editor-grid">
+              <label className="na-admin-field">
+                <span>Contact / Inquiry WhatsApp Number</span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="918922945148"
+                  value={formConfig.whatsappNumber}
+                  onChange={(e) =>
+                    setFormConfig((prev) => ({
+                      ...prev,
+                      whatsappNumber: e.target.value,
+                    }))
+                  }
+                />
+                <small>All contact form inquiries format &amp; send to this WhatsApp number.</small>
+              </label>
+
+              <label className="na-admin-field">
+                <span>Founder WhatsApp Number (optional)</span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="919876500000 (can be different)"
+                  value={formConfig.founderWhatsappNumber}
+                  onChange={(e) =>
+                    setFormConfig((prev) => ({
+                      ...prev,
+                      founderWhatsappNumber: e.target.value,
+                    }))
+                  }
+                />
+                <small>Separate direct number for the founder, independent of inquiries.</small>
+              </label>
+            </div>
+          </div>
+
           {/* 1. Service Dropdown Options Manager */}
           <div className="na-admin-form na-admin-category-form">
             <div className="na-admin-form-heading">

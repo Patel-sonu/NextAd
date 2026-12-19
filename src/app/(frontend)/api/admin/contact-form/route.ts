@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import {
   makeFieldKey,
   parseContactFormSettings,
+  sanitizeSocialUrl,
   type ContactCustomFieldType,
 } from '@/data/contactForm'
 import { requireActiveAdminRequest } from '@/src/lib/adminAuth'
@@ -38,6 +39,21 @@ export async function PATCH(request: Request) {
 
   const body = (await request.json().catch(() => null)) as {
     serviceFieldLabel?: string
+    whatsappNumber?: string
+    founderWhatsappNumber?: string
+    contactPhone?: string
+    contactEmail?: string
+    addressDisplay?: string
+    mapsUrl?: string
+    openingHours?: string
+    linkedinUrl?: string
+    instagramUrl?: string
+    facebookUrl?: string
+    socialLinks?: {
+      id?: string
+      label?: string
+      url?: string
+    }[]
     serviceOptions?: {
       id?: string
       value?: string
@@ -66,6 +82,72 @@ export async function PATCH(request: Request) {
     typeof body.serviceFieldLabel === 'string' && body.serviceFieldLabel.trim()
       ? body.serviceFieldLabel.trim()
       : current.serviceFieldLabel
+
+  const whatsappNumber =
+    typeof body.whatsappNumber === 'string'
+      ? body.whatsappNumber.replace(/\D/g, '')
+      : current.whatsappNumber
+
+  const founderWhatsappNumber =
+    typeof body.founderWhatsappNumber === 'string'
+      ? body.founderWhatsappNumber.replace(/\D/g, '')
+      : current.founderWhatsappNumber
+
+  const contactPhone =
+    typeof body.contactPhone === 'string'
+      ? body.contactPhone.trim()
+      : current.contactPhone
+
+  const contactEmail =
+    typeof body.contactEmail === 'string'
+      ? body.contactEmail.trim()
+      : current.contactEmail
+
+  const addressDisplay =
+    typeof body.addressDisplay === 'string'
+      ? body.addressDisplay.trim()
+      : current.addressDisplay
+
+  const mapsUrl =
+    typeof body.mapsUrl === 'string' ? body.mapsUrl.trim() : current.mapsUrl
+
+  const openingHours =
+    typeof body.openingHours === 'string'
+      ? body.openingHours.trim()
+      : current.openingHours
+
+  const linkedinUrl =
+    typeof body.linkedinUrl === 'string'
+      ? sanitizeSocialUrl(body.linkedinUrl)
+      : current.linkedinUrl
+
+  const instagramUrl =
+    typeof body.instagramUrl === 'string'
+      ? sanitizeSocialUrl(body.instagramUrl)
+      : current.instagramUrl
+
+  const facebookUrl =
+    typeof body.facebookUrl === 'string'
+      ? sanitizeSocialUrl(body.facebookUrl)
+      : current.facebookUrl
+
+  const socialLinks = Array.isArray(body.socialLinks)
+    ? body.socialLinks
+        .map((item, idx) => {
+          const label = typeof item?.label === 'string' ? item.label.trim() : ''
+          const url = sanitizeSocialUrl(item?.url)
+          if (!label || !url) return null
+          return {
+            id:
+              typeof item?.id === 'string' && item.id.trim()
+                ? item.id.trim()
+                : `social-${Date.now()}-${idx}`,
+            label,
+            url,
+          }
+        })
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    : current.socialLinks
 
   const serviceOptions = Array.isArray(body.serviceOptions)
     ? body.serviceOptions
@@ -135,12 +217,23 @@ export async function PATCH(request: Request) {
       serviceOptions,
       serviceOptionsInitialized: true,
       customFields,
+      whatsappNumber,
+      founderWhatsappNumber,
+      contactPhone,
+      contactEmail,
+      addressDisplay,
+      mapsUrl,
+      openingHours,
+      linkedinUrl,
+      instagramUrl,
+      facebookUrl,
+      socialLinks,
     },
     overrideAccess: true,
   })
 
   return Response.json({
     settings: parseContactFormSettings(updated as unknown as Record<string, unknown>),
-    message: 'Contact form & dropdown options updated.',
+    message: 'Contact details & form options updated.',
   })
 }

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { resolveUserRole } from '@/src/lib/security'
@@ -115,48 +116,38 @@ export async function getAllAdminUsersList(): Promise<AdminUserRecord[]> {
   )
 }
 
-export async function getPublicAuthorProfilesMap(): Promise<
-  Map<string, PublicAuthorProfile>
-> {
-  const map = new Map<string, PublicAuthorProfile>()
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'users',
-      limit: 200,
-      depth: 0,
-      overrideAccess: true,
-    })
+export const getPublicAuthorProfilesMap = cache(
+  async (): Promise<Map<string, PublicAuthorProfile>> => {
+    const map = new Map<string, PublicAuthorProfile>()
+    try {
+      const payload = await getPayload({ config })
+      const result = await payload.find({
+        collection: 'users',
+        limit: 200,
+        depth: 0,
+        overrideAccess: true,
+      })
 
-    for (const raw of result.docs) {
-      const profile = toPublicAuthorProfile(raw as unknown as Record<string, unknown>)
-      if (profile.id) {
-        map.set(profile.id, profile)
+      for (const raw of result.docs) {
+        const profile = toPublicAuthorProfile(raw as unknown as Record<string, unknown>)
+        if (profile.id) {
+          map.set(profile.id, profile)
+        }
       }
+    } catch {
+      // Allow graceful fallback if DB isn't ready yet.
     }
-  } catch {
-    // Allow graceful fallback if DB isn't ready yet.
-  }
-  return map
-}
+    return map
+  },
+)
 
-export async function getPublicAuthorBySlugOrId(
-  slugOrId: string,
-): Promise<PublicAuthorProfile | null> {
-  const target = decodeURIComponent(slugOrId).trim()
-  if (!target) return null
+export const getPublicAuthorBySlugOrId = cache(
+  async (slugOrId: string): Promise<PublicAuthorProfile | null> => {
+    const target = decodeURIComponent(slugOrId).trim()
+    if (!target) return null
 
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'users',
-      limit: 200,
-      depth: 0,
-      overrideAccess: true,
-    })
-
-    for (const raw of result.docs) {
-      const profile = toPublicAuthorProfile(raw as unknown as Record<string, unknown>)
+    const map = await getPublicAuthorProfilesMap()
+    for (const profile of map.values()) {
       if (profile.slug === target || profile.id === target) {
         return profile
       }
@@ -165,17 +156,9 @@ export async function getPublicAuthorBySlugOrId(
     // Fallback: allow trailing -<id> match if user's display name changed
     const trailingIdMatch = target.match(/-(\d+)$/)
     if (trailingIdMatch) {
-      const matchedId = trailingIdMatch[1]
-      for (const raw of result.docs) {
-        const profile = toPublicAuthorProfile(raw as unknown as Record<string, unknown>)
-        if (profile.id === matchedId) {
-          return profile
-        }
-      }
+      return map.get(trailingIdMatch[1]) ?? null
     }
-  } catch {
-    return null
-  }
 
-  return null
-}
+    return null
+  },
+)

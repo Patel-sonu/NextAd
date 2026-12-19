@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { todayIsoDate } from '@/data/cmsBlog'
@@ -11,7 +12,10 @@ import {
 } from '@/data/cmsPortfolio'
 import { defaultPortfolioItems, type PortfolioItem } from '@/data/portfolio'
 
+let portfolioSeedChecked = false
+
 async function ensureDefaultPortfolioSeeded(payload: Payload): Promise<void> {
+  if (portfolioSeedChecked) return
   try {
     const existing = await payload.find({
       collection: 'portfolio',
@@ -21,6 +25,7 @@ async function ensureDefaultPortfolioSeeded(payload: Payload): Promise<void> {
     })
 
     if (existing.totalDocs > 0) {
+      portfolioSeedChecked = true
       return
     }
 
@@ -31,6 +36,7 @@ async function ensureDefaultPortfolioSeeded(payload: Payload): Promise<void> {
     })
 
     if (siteState?.defaultPortfolioSeeded) {
+      portfolioSeedChecked = true
       return
     }
 
@@ -48,86 +54,89 @@ async function ensureDefaultPortfolioSeeded(payload: Payload): Promise<void> {
       data: { defaultPortfolioSeeded: true },
       overrideAccess: true,
     })
+    portfolioSeedChecked = true
   } catch {
     // Allow fallback when DB tables aren't initialized yet.
   }
 }
 
-export async function getPublishedPortfolioItems(): Promise<PortfolioItem[]> {
-  try {
-    const payload = await getPayload({ config })
-    await ensureDefaultPortfolioSeeded(payload)
+export const getPublishedPortfolioItems = cache(
+  async (): Promise<PortfolioItem[]> => {
+    try {
+      const payload = await getPayload({ config })
+      await ensureDefaultPortfolioSeeded(payload)
 
-    const result = await payload.find({
-      collection: 'portfolio',
-      where: {
-        and: [
-          { published: { equals: true } },
-          { deleted: { not_equals: true } },
-          { status: { not_equals: 'deleted' } },
-          { status: { not_equals: 'unpublished' } },
-        ],
-      },
-      sort: '-completedDate',
-      limit: 200,
-      depth: 0,
-      overrideAccess: true,
-    })
+      const result = await payload.find({
+        collection: 'portfolio',
+        where: {
+          and: [
+            { published: { equals: true } },
+            { deleted: { not_equals: true } },
+            { status: { not_equals: 'deleted' } },
+            { status: { not_equals: 'unpublished' } },
+          ],
+        },
+        sort: '-completedDate',
+        limit: 200,
+        depth: 0,
+        overrideAccess: true,
+      })
 
-    if (result.totalDocs === 0) {
-      const siteState = await payload
-        .findGlobal({ slug: 'site-state', depth: 0, overrideAccess: true })
-        .catch(() => null)
-      if (siteState?.defaultPortfolioSeeded) {
-        return []
+      if (result.totalDocs === 0) {
+        const siteState = await payload
+          .findGlobal({ slug: 'site-state', depth: 0, overrideAccess: true })
+          .catch(() => null)
+        if (siteState?.defaultPortfolioSeeded) {
+          return []
+        }
+        return defaultPortfolioItems
       }
+
+      const parsed = sortPortfolioByLatest(
+        result.docs.map((doc) =>
+          parseCMSPortfolioItem(doc as unknown as Record<string, unknown>),
+        ),
+      )
+      return parsed.map(toFrontendPortfolioItem)
+    } catch {
       return defaultPortfolioItems
     }
+  },
+)
 
-    const parsed = sortPortfolioByLatest(
-      result.docs.map((doc) =>
+export const getPublishedPortfolioBySlug = cache(
+  async (slug: string): Promise<PortfolioItem | null> => {
+    try {
+      const payload = await getPayload({ config })
+      await ensureDefaultPortfolioSeeded(payload)
+
+      const result = await payload.find({
+        collection: 'portfolio',
+        where: {
+          and: [
+            { slug: { equals: slug } },
+            { published: { equals: true } },
+            { deleted: { not_equals: true } },
+            { status: { not_equals: 'deleted' } },
+            { status: { not_equals: 'unpublished' } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+
+      const doc = result.docs[0]
+      if (!doc) return null
+
+      return toFrontendPortfolioItem(
         parseCMSPortfolioItem(doc as unknown as Record<string, unknown>),
-      ),
-    )
-    return parsed.map(toFrontendPortfolioItem)
-  } catch {
-    return defaultPortfolioItems
-  }
-}
-
-export async function getPublishedPortfolioBySlug(
-  slug: string,
-): Promise<PortfolioItem | null> {
-  try {
-    const payload = await getPayload({ config })
-    await ensureDefaultPortfolioSeeded(payload)
-
-    const result = await payload.find({
-      collection: 'portfolio',
-      where: {
-        and: [
-          { slug: { equals: slug } },
-          { published: { equals: true } },
-          { deleted: { not_equals: true } },
-          { status: { not_equals: 'deleted' } },
-          { status: { not_equals: 'unpublished' } },
-        ],
-      },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-
-    const doc = result.docs[0]
-    if (!doc) return null
-
-    return toFrontendPortfolioItem(
-      parseCMSPortfolioItem(doc as unknown as Record<string, unknown>),
-    )
-  } catch {
-    return defaultPortfolioItems.find((item) => item.slug === slug) ?? null
-  }
-}
+      )
+    } catch {
+      return defaultPortfolioItems.find((item) => item.slug === slug) ?? null
+    }
+  },
+)
 
 export async function getAllAdminPortfolioItems(): Promise<CMSPortfolioItem[]> {
   const payload = await getPayload({ config })

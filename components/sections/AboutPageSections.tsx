@@ -20,7 +20,6 @@ import {
   Compass,
   FileText,
   MapPin,
-  MessageCircle,
   Phone,
   Search,
   ShieldCheck,
@@ -30,6 +29,7 @@ import {
 } from "lucide-react";
 import SectionBackground from "@/components/ui/SectionBackground";
 import { useHeavyVisuals } from "@/src/lib/useHeavyVisuals";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const ThreeParticleWave = dynamic(
   () => import("@/components/ui/ThreeParticleWave"),
@@ -78,7 +78,7 @@ export function ScrollThread() {
 
 const inquirySources = [
   { Icon: Phone, title: "Call from Google Ads", meta: "Search campaign" },
-  { Icon: MessageCircle, title: "WhatsApp inquiry", meta: "Meta lead ad" },
+  { Icon: WhatsAppIcon, title: "WhatsApp inquiry", meta: "Meta lead ad" },
   { Icon: FileText, title: "Form submission", meta: "Landing page" },
   { Icon: Search, title: "Directions request", meta: "Google Business Profile" },
 ];
@@ -170,7 +170,7 @@ export function AboutHero() {
       ref={sectionRef}
       id="about-nextad"
       aria-labelledby="about-heading"
-      className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-[#030814] px-6 pb-24 pt-32 text-white sm:px-8 sm:pb-28 sm:pt-40 lg:px-10"
+      className="relative isolate flex items-center overflow-hidden bg-[#030814] px-4 pb-16 pt-28 text-white sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-[92vh] lg:px-10 lg:pb-28 lg:pt-40"
     >
       {/* 3D WebGL Particle Wave Field */}
       {showWave && <ThreeParticleWave reduce={reduce} active={inView} />}
@@ -209,7 +209,7 @@ export function AboutHero() {
 
             <h1
               id="about-heading"
-              className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl"
+              className="mt-6 font-[family-name:var(--font-playfair)] text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl"
             >
               {headlineLines.map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-1">
@@ -255,7 +255,7 @@ export function AboutHero() {
               </div>
 
               {/* Glass micro-metric strip */}
-              <div className="mt-7 grid max-w-xl grid-cols-3 gap-3">
+              <div className="mt-7 grid max-w-xl grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                 {[
                   { stat: "6+ Years", label: "Growth Focus" },
                   { stat: "50+ Brands", label: "Campaigns Led" },
@@ -300,7 +300,7 @@ export function AboutHero() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-[340px] w-[340px] rounded-full opacity-25 blur-[100px] sm:h-[440px] sm:w-[440px]"
+              className="pointer-events-none absolute h-[340px] w-[340px] rounded-full opacity-35 sm:h-[440px] sm:w-[440px]"
               style={{
                 background:
                   "radial-gradient(circle, #FF9B00 0%, rgba(255,155,0,0) 70%)",
@@ -310,7 +310,7 @@ export function AboutHero() {
               aria-hidden="true"
               animate={reduce ? undefined : { rotate: 360 }}
               transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-              className="pointer-events-none absolute h-[370px] w-[370px] rounded-full border border-white/[0.12] sm:h-[470px] sm:w-[470px]"
+              className="pointer-events-none absolute h-[280px] w-[280px] rounded-full border border-white/[0.12] sm:h-[470px] sm:w-[470px]"
             >
               <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F3292C] shadow-[0_0_18px_5px_rgba(243,41,44,0.8)]" />
               <span className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#FF9B00] shadow-[0_0_14px_4px_rgba(255,155,0,0.75)]" />
@@ -319,7 +319,7 @@ export function AboutHero() {
               aria-hidden="true"
               animate={reduce ? undefined : { rotate: -360 }}
               transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-              className="pointer-events-none absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#FF9B00]/30 sm:h-[390px] sm:w-[390px]"
+              className="pointer-events-none absolute h-[230px] w-[230px] rounded-full border border-dashed border-[#FF9B00]/30 sm:h-[390px] sm:w-[390px]"
             >
               <span className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-white shadow-[0_0_14px_4px_rgba(255,255,255,0.7)]" />
             </motion.div>
@@ -355,14 +355,14 @@ export function AboutHero() {
                     "conic-gradient(from 0deg, transparent 0deg, transparent 220deg, #F3292C 290deg, #FF9B00 340deg, transparent 360deg)",
                 }}
               />
-              <div className="relative overflow-hidden rounded-[22px] bg-[#071126]/95 p-6 backdrop-blur-xl sm:p-7">
+              <div className="relative overflow-hidden rounded-[22px] bg-[#071126]/95 p-4 sm:p-7">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#F3292C]/15 blur-3xl"
                 />
 
                 {/* Top System Header */}
-                <div className="relative flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4 sm:gap-3">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-widest text-[#FF9B00]">
                       NextAd Growth System
@@ -603,7 +603,7 @@ export function GapSection() {
     <section
       id="the-gap"
       aria-labelledby="gap-heading"
-      className="relative isolate overflow-hidden border-t border-[#071B3A]/10 bg-[#F2F4F7] px-6 py-24 text-[#071B3A] sm:px-8 lg:px-10"
+      className="relative isolate overflow-hidden border-t border-[#071B3A]/10 bg-[#F2F4F7] px-4 py-16 text-[#071B3A] sm:px-8 sm:py-24 lg:px-10"
     >
       <SectionBackground variant="beams" tone="light" vignette={false} />
 
@@ -788,7 +788,7 @@ export function ValuesSection() {
     <section
       id="principles"
       aria-labelledby="values-heading"
-      className="relative isolate overflow-hidden border-t border-white/10 bg-[#071B3A] px-6 py-24 text-white sm:px-8 lg:px-10"
+      className="relative isolate overflow-hidden border-t border-white/10 bg-[#071B3A] px-4 py-16 text-white sm:px-8 sm:py-24 lg:px-10"
     >
       <SectionBackground variant="waves" vignette={false} />
       <Ripples reduce={reduce} />
@@ -832,10 +832,10 @@ export function ValuesSection() {
                   type="button"
                   onClick={() => setActive(i)}
                   onMouseEnter={() => setActive(i)}
-                  initial={reduce ? false : { opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: i * 0.07, ease: EASE }}
+                  initial={reduce ? false : { y: 18 }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
                   className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl p-[1.5px] text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00] ${
                     isWide ? "sm:col-span-2" : ""
                   } ${
@@ -904,14 +904,14 @@ export function ClosingCta() {
   const reduce = !!useReducedMotion();
 
   return (
-    <section className="relative isolate overflow-hidden border-t border-[#071B3A]/10 bg-[#050505] px-6 py-20 text-white sm:px-8 sm:py-24 lg:px-10">
+    <section className="relative isolate overflow-hidden border-t border-[#071B3A]/10 bg-[#050505] px-4 py-16 text-white sm:px-8 sm:py-24 lg:px-10">
       <SectionBackground variant="aurora" vignette={false} />
       <div className="relative z-10 mx-auto max-w-5xl">
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: EASE }}
+          initial={reduce ? false : { y: 20 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: EASE }}
           className="relative overflow-hidden rounded-3xl bg-white/10 p-[1.5px] shadow-[0_30px_90px_-24px_rgba(243,41,44,0.35)]"
         >
           <motion.div
@@ -924,10 +924,14 @@ export function ClosingCta() {
                 "conic-gradient(from 0deg, transparent 0deg, transparent 250deg, #F3292C 310deg, #FF9B00 350deg, transparent 360deg)",
             }}
           />
-          <div className="relative overflow-hidden rounded-[22px] bg-[#071126] px-8 py-12 text-center sm:px-12 sm:py-16">
+          <div className="relative overflow-hidden rounded-[22px] bg-[#071126] px-5 py-10 text-center sm:px-12 sm:py-16">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-0 h-64 w-96 -translate-x-1/2 rounded-full bg-[#FF9B00]/15 blur-[100px]"
+              className="pointer-events-none absolute left-1/2 top-0 h-64 w-96 -translate-x-1/2 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(ellipse, rgba(255,155,0,0.18) 0%, transparent 70%)",
+              }}
             />
             <p className="relative text-sm font-semibold text-[#FF9B00]">
               Your next step

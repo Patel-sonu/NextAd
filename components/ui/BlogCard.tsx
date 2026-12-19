@@ -21,7 +21,7 @@ export default function BlogCard({ post }: BlogCardProps) {
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-[#071B3A] shadow-[0_14px_34px_rgba(7,27,58,0.12)] transition-[border-color,box-shadow] duration-300 hover:border-[#FF9B00]/40 hover:shadow-[0_22px_50px_rgba(124,58,237,0.22)] focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[#FF9B00]"
     >
-      <Link href={`/blog/${post.slug}`} className="flex h-full flex-col">
+      <Link href={`/blog/${post.slug}`} prefetch={false} className="flex h-full flex-col">
         {/* Top Cover Image */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0E0A21]">
           {hasImage ? (

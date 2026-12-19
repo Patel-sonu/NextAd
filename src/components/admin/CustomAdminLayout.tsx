@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
-import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, Inbox, PanelTop, Plus, Sparkles, UserCheck, Users } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, Inbox, PanelTop, Phone, Plus, Sparkles, UserCheck, Users } from 'lucide-react'
 import { parseCMSBlogPost } from '@/data/cmsBlog'
 import { parseCMSPortfolioItem } from '@/data/cmsPortfolio'
 import { parseCMSService } from '@/data/cmsService'
@@ -22,6 +22,7 @@ export default async function CustomAdminLayout({
   let deletedServicesCount = 0
   let publishedToday = 0
   let publishedBlogsCount = 0
+  let scheduledBlogsCount = 0
   let unpublishedBlogsCount = 0
   let deletedBlogsCount = 0
   let activePortfolioCount = 0
@@ -70,6 +71,7 @@ export default async function CustomAdminLayout({
     )
     publishedToday = blogStats.today.published
     publishedBlogsCount = blogStats.allTime.published
+    scheduledBlogsCount = blogStats.allTime.scheduled
     unpublishedBlogsCount = blogStats.allTime.unpublished
     deletedBlogsCount = blogStats.allTime.deleted
 
@@ -154,8 +156,8 @@ export default async function CustomAdminLayout({
             <span className="na-admin-card-copy">
               <strong>Blog Posts</strong>
               <small>
-                {publishedBlogsCount || unpublishedBlogsCount || deletedBlogsCount
-                  ? `${publishedBlogsCount} live · ${unpublishedBlogsCount} unpublished · ${deletedBlogsCount} deleted`
+                {publishedBlogsCount || scheduledBlogsCount || unpublishedBlogsCount || deletedBlogsCount
+                  ? `${publishedBlogsCount} live · ${scheduledBlogsCount} scheduled · ${unpublishedBlogsCount} unpublished · ${deletedBlogsCount} deleted`
                   : 'Create, edit, and publish blog articles'}
               </small>
             </span>
@@ -177,7 +179,15 @@ export default async function CustomAdminLayout({
             <span className="na-admin-card-icon"><UserCheck size={19} aria-hidden="true" /></span>
             <span className="na-admin-card-copy">
               <strong>Owner Profile</strong>
-              <small>Founder portrait, bio, experience &amp; projects</small>
+              <small>Founder portrait, bio, contact, experience &amp; projects</small>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="na-admin-content-card" href="/admin/contact-details">
+            <span className="na-admin-card-icon"><Phone size={19} aria-hidden="true" /></span>
+            <span className="na-admin-card-copy">
+              <strong>Contact Details</strong>
+              <small>Website phone, WhatsApp, email, address &amp; social links</small>
             </span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

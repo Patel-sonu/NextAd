@@ -5,7 +5,7 @@ import type {
   BlogSection,
 } from './posts'
 
-export type CMSBlogStatus = 'published' | 'unpublished' | 'deleted'
+export type CMSBlogStatus = 'published' | 'scheduled' | 'unpublished' | 'deleted'
 
 const LEGACY_LOCAL_IMAGE_MAP: Record<string, string> = {
   '/images/blog-ads.jpg': '/images/blog-ads.webp',
@@ -71,6 +71,7 @@ export interface CMSBlogPost {
   deleted: boolean
   deletedAt: string
   publishedAt: string
+  scheduledAt: string
   createdAt?: string
   updatedAt?: string
 }
@@ -86,6 +87,7 @@ export interface BlogStatsResponse {
   allTime: {
     total: number
     published: number
+    scheduled: number
     unpublished: number
     deleted: number
   }
@@ -103,6 +105,47 @@ export function todayIsoDate(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
     new Date(),
   )
+}
+
+export function isoToDatetimeLocalInput(isoString?: string): string {
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+export function datetimeLocalInputToIso(value?: string): string {
+  if (!value) return ''
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  return parsed.toISOString()
+}
+
+export function formatScheduledDateTime(isoString?: string): string {
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return isoString
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(date)
+}
+
+export function isScheduledPostDue(
+  post: { deleted?: boolean; status?: string; scheduledAt?: string },
+  nowMs = Date.now(),
+): boolean {
+  if (post.deleted || post.status !== 'scheduled' || !post.scheduledAt) {
+    return false
+  }
+  const targetMs = new Date(post.scheduledAt).getTime()
+  return !Number.isNaN(targetMs) && targetMs <= nowMs
 }
 
 export function sortBlogsByLatest<
@@ -196,12 +239,19 @@ export function groupActiveCategories(
 export function parseCMSBlogPost(value: Record<string, unknown>): CMSBlogPost {
   const deleted = value.deleted === true || value.status === 'deleted'
   const rawStatus = asString(value.status)
-  const published = !deleted && (rawStatus ? rawStatus === 'published' : value.published !== false)
+  const scheduledAt = asString(value.scheduledAt)
+  const isScheduled = !deleted && rawStatus === 'scheduled' && Boolean(scheduledAt)
+  const published =
+    !deleted &&
+    !isScheduled &&
+    (rawStatus ? rawStatus === 'published' : value.published !== false)
   const status: CMSBlogStatus = deleted
     ? 'deleted'
-    : published
-      ? 'published'
-      : 'unpublished'
+    : isScheduled
+      ? 'scheduled'
+      : published
+        ? 'published'
+        : 'unpublished'
 
   return {
     id: (value.id as string | number) ?? '',
@@ -229,6 +279,7 @@ export function parseCMSBlogPost(value: Record<string, unknown>): CMSBlogPost {
     deleted,
     deletedAt: asString(value.deletedAt),
     publishedAt: asString(value.publishedAt),
+    scheduledAt: isScheduled ? scheduledAt : '',
     createdAt: asString(value.createdAt),
     updatedAt: asString(value.updatedAt),
   }
@@ -264,6 +315,7 @@ export function toCMSBlogInput(post: BlogPost): CMSBlogPostInput {
     deleted: false,
     deletedAt: '',
     publishedAt: post.date ? `${post.date}T00:00:00.000Z` : new Date().toISOString(),
+    scheduledAt: '',
   }
 }
 
