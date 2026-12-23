@@ -23,8 +23,24 @@ import { SiteState } from './globals/SiteState'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      process.env.NEXT_PUBLIC_SERVER_URL,
+      process.env.NEXT_PUBLIC_SITE_URL,
+      'https://nextad.in',
+      'https://www.nextad.in',
+      ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+    ]
+      .filter((value): value is string => Boolean(value && value.trim()))
+      .map((value) => value.trim().replace(/\/+$/, '')),
+  ),
+)
+
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL,
+  cors: allowedOrigins,
+  csrf: allowedOrigins,
   admin: {
     user: Users.slug,
     components: {
