@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CMSServicePage from "@/components/sections/CMSServicePage";
 import ServiceDetailPage from "@/components/sections/ServiceDetailPage";
 import JsonLd from "@/components/ui/JsonLd";
 import {
@@ -7,25 +8,48 @@ import {
   getBreadcrumbJsonLd,
   getServiceJsonLd,
 } from "@/src/lib/seo";
+import { getPublishedServiceBySlug } from "@/src/lib/services";
 
-const title = "Google Ads Agency in Indore";
-const description =
+export const revalidate = 300;
+
+const slug = "google-ads-agency-indore";
+const defaultTitle = "Google Ads Agency in Indore";
+const defaultDescription =
   "NextAd manages Google Ads campaigns in Indore with keyword research, campaign architecture, conversion tracking, and transparent optimization.";
-const path = "/services/google-ads-agency-indore";
+const path = `/services/${slug}`;
 
-export const metadata: Metadata = buildPageMetadata({
-  title,
-  description,
-  path,
-  keywords: [
-    "Google Ads Agency in Indore",
-    "PPC Management Indore",
-    "Search Ads India",
-    ...DEFAULT_SEO_KEYWORDS,
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
 
-export default function GoogleAdsPage() {
+  return buildPageMetadata({
+    title,
+    description,
+    path,
+    keywords: [
+      ...(cmsService ? [cmsService.title, cmsService.category] : []),
+      "Google Ads Agency in Indore",
+      "PPC Management Indore",
+      "Search Ads India",
+      ...DEFAULT_SEO_KEYWORDS,
+    ].filter(Boolean),
+  });
+}
+
+export default async function GoogleAdsPage() {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
+
   return (
     <>
       <JsonLd
@@ -38,7 +62,11 @@ export default function GoogleAdsPage() {
           ]),
         ]}
       />
-      <ServiceDetailPage serviceId="google-ads" />
+      {cmsService ? (
+        <CMSServicePage service={cmsService} />
+      ) : (
+        <ServiceDetailPage serviceId="google-ads" />
+      )}
     </>
   );
 }

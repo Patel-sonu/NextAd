@@ -49,6 +49,8 @@ function isProtectedApiRequest(pathname: string, method: string): boolean {
       pathname === '/api/hero-section' ||
       pathname === '/api/owner-profile' ||
       pathname === '/api/contact-form' ||
+      pathname === '/api/favicon' ||
+      pathname === '/api/site-branding' ||
       pathname === '/api/blogs' ||
       pathname.startsWith('/api/blogs/') ||
       pathname === '/api/categories' ||
@@ -74,7 +76,8 @@ function isProtectedApiRequest(pathname: string, method: string): boolean {
     pathname.startsWith('/api/media') ||
     pathname.startsWith('/api/categories') ||
     pathname.startsWith('/api/contact-inquiries') ||
-    pathname === '/api/owner-profile'
+    pathname === '/api/owner-profile' ||
+    pathname === '/api/site-branding'
   ) {
     return true
   }

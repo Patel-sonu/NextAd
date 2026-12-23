@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
       },
       {
-        src: "/images/nextad-logo.png",
+        src: "/images/nextad-favicon.png",
         sizes: "512x512",
         type: "image/png",
       },

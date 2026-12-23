@@ -1,17 +1,20 @@
 'use client'
 
 import { useState, type MouseEvent } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   BriefcaseBusiness,
   FileText,
   FolderKanban,
+  HelpCircle,
   Inbox,
   LayoutDashboard,
   Menu,
   PanelTop,
   Phone,
+  ShieldCheck,
   UserCheck,
   Users,
   X,
@@ -23,6 +26,8 @@ const navigation = [
   { href: '/admin/services', label: 'Services', Icon: BriefcaseBusiness },
   { href: '/admin/blog-posts', label: 'Blog Posts', Icon: FileText },
   { href: '/admin/portfolio', label: 'Portfolio', Icon: FolderKanban },
+  { href: '/admin/faq', label: 'FAQ', Icon: HelpCircle },
+  { href: '/admin/privacy-policy', label: 'Privacy Policy', Icon: ShieldCheck },
   { href: '/admin/owner', label: 'Owner Profile', Icon: UserCheck },
   { href: '/admin/contact-details', label: 'Contact Details', Icon: Phone },
   { href: '/admin/inquiries', label: 'Inquiries', Icon: Inbox },
@@ -54,11 +59,15 @@ export default function CustomSidebar() {
           onClick={navigateFully('/admin')}
           aria-label="NextAd dashboard"
         >
-          <span className="na-admin-brand-mark">N</span>
-          <span>
-            <strong>NextAd</strong>
-            <small>{currentNav ? currentNav.label.toUpperCase() : 'CONTENT STUDIO'}</small>
-          </span>
+          <Image
+            src="/images/nextad-logo-wordmark-dark.png"
+            alt="NextAd — Grow Beyond Limits."
+            width={1200}
+            height={418}
+            priority
+            className="na-admin-brand-logo"
+          />
+          <small>{currentNav ? currentNav.label.toUpperCase() : 'CONTENT STUDIO'}</small>
         </Link>
 
         <button

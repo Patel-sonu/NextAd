@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CMSServicePage from "@/components/sections/CMSServicePage";
 import ServiceDetailPage from "@/components/sections/ServiceDetailPage";
 import JsonLd from "@/components/ui/JsonLd";
 import {
@@ -7,24 +8,47 @@ import {
   getBreadcrumbJsonLd,
   getServiceJsonLd,
 } from "@/src/lib/seo";
+import { getPublishedServiceBySlug } from "@/src/lib/services";
 
-const title = "Social Media Marketing Agency in Indore";
-const description =
+export const revalidate = 300;
+
+const slug = "social-media-marketing-indore";
+const defaultTitle = "Social Media Marketing Agency in Indore";
+const defaultDescription =
   "NextAd provides social media marketing in Indore including strategy, content calendars, Reels, creatives, community management, and performance reporting.";
-const path = "/services/social-media-marketing-indore";
+const path = `/services/${slug}`;
 
-export const metadata: Metadata = buildPageMetadata({
-  title,
-  description,
-  path,
-  keywords: [
-    "Social Media Marketing Indore",
-    "Creative Reels Content Agency",
-    ...DEFAULT_SEO_KEYWORDS,
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
 
-export default function SocialMediaPage() {
+  return buildPageMetadata({
+    title,
+    description,
+    path,
+    keywords: [
+      ...(cmsService ? [cmsService.title, cmsService.category] : []),
+      "Social Media Marketing Indore",
+      "Creative Reels Content Agency",
+      ...DEFAULT_SEO_KEYWORDS,
+    ].filter(Boolean),
+  });
+}
+
+export default async function SocialMediaPage() {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
+
   return (
     <>
       <JsonLd
@@ -37,7 +61,11 @@ export default function SocialMediaPage() {
           ]),
         ]}
       />
-      <ServiceDetailPage serviceId="creative-content" />
+      {cmsService ? (
+        <CMSServicePage service={cmsService} />
+      ) : (
+        <ServiceDetailPage serviceId="creative-content" />
+      )}
     </>
   );
 }

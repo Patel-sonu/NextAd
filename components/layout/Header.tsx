@@ -4,9 +4,36 @@ import { useState, useRef, useEffect } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import NextAdLogo from "@/components/ui/NextAdLogo";
+import { getServiceIcon } from "@/components/ui/ServiceIcon";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
-import { services } from "@/data/services";
+import type { FrontendServiceItem, ServiceIconKey } from "@/data/cmsService";
+import { services as defaultServices } from "@/data/services";
 import { siteConfig } from "@/src/lib/siteConfig";
+
+const DEFAULT_ICON_KEYS: Record<string, ServiceIconKey> = {
+  seo: "search",
+  "google-ads": "target",
+  "meta-ads": "trending",
+  "creative-content": "share",
+  "performance-marketing": "chart",
+  "lead-generation": "users",
+};
+
+const fallbackNavServices: FrontendServiceItem[] = defaultServices.map(
+  (service, index) => ({
+    id: service.id,
+    slug: service.href.split("/").pop() || service.id,
+    title: service.title,
+    category: service.category,
+    description: service.description,
+    metricLabel: service.metricLabel,
+    metricValue: service.metricValue,
+    href: service.href,
+    iconKey: DEFAULT_ICON_KEYS[service.id] ?? "sparkles",
+    points: [],
+    sortOrder: index + 1,
+  }),
+);
 
 const links = [
   { label: "Home", href: "/" },
@@ -18,9 +45,12 @@ const links = [
 
 export default function Header({
   whatsappNumber = siteConfig.whatsappNumber,
+  services,
 }: {
   whatsappNumber?: string;
+  services?: FrontendServiceItem[];
 }) {
+  const navServices = services ?? fallbackNavServices;
   const activeWhatsapp = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
   const whatsappHref = activeWhatsapp
     ? `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
@@ -51,7 +81,7 @@ export default function Header({
           aria-label="NextAd — Grow Beyond Limits"
           onClick={() => setMenuOpen(false)}
         >
-          <NextAdLogo variant="dark" compact />
+          <NextAdLogo variant="dark" compact priority />
         </Link>
 
         {/* Desktop Nav Links (Center) */}
@@ -83,10 +113,10 @@ export default function Header({
             {servicesOpen && (
               <div
                 onMouseLeave={() => setServicesOpen(false)}
-                className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 rounded-2xl border border-white/15 bg-[#071B3A]/98 shadow-[0_16px_48px_rgba(0,0,0,0.5)] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
+                className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-72 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#071B3A]/98 shadow-[0_16px_48px_rgba(0,0,0,0.5)] p-2 animate-in fade-in slide-in-from-top-2 duration-200"
               >
-                {services.map((service) => {
-                  const Icon = service.icon;
+                {navServices.map((service) => {
+                  const Icon = getServiceIcon(service.iconKey);
                   return (
                     <Link
                       key={service.id}
@@ -169,7 +199,7 @@ export default function Header({
             <div className="rounded-xl px-4 py-2.5">
               <span className="text-base font-semibold text-white/90">Services</span>
               <div className="mt-2 ml-2 flex flex-col gap-1 border-l border-white/10 pl-3">
-                {services.map((service) => (
+                {navServices.map((service) => (
                   <Link
                     key={service.id}
                     href={service.href}

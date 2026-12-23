@@ -11,6 +11,8 @@ import { default as default_ownerAdminViewServer } from '@/src/components/admin/
 import { default as default_usersAdminViewServer } from '@/src/components/admin/UsersAdminViewServer'
 import { default as default_inquiriesAdminViewServer } from '@/src/components/admin/InquiriesAdminViewServer'
 import { default as default_contactDetailsAdminViewServer } from '@/src/components/admin/ContactDetailsAdminViewServer'
+import { default as default_faqAdminViewServer } from '@/src/components/admin/FaqAdminViewServer'
+import { default as default_privacyPolicyAdminViewServer } from '@/src/components/admin/PrivacyPolicyAdminViewServer'
 import { default as default_adminLoginView } from '@/src/components/admin/AdminLoginView'
 import { default as default_adminLogoutView } from '@/src/components/admin/AdminLogoutView'
 import { default as default_adminUnauthorizedView } from '@/src/components/admin/AdminUnauthorizedView'
@@ -30,6 +32,8 @@ export const importMap = {
   "/src/components/admin/UsersAdminViewServer#default": default_usersAdminViewServer,
   "/src/components/admin/InquiriesAdminViewServer#default": default_inquiriesAdminViewServer,
   "/src/components/admin/ContactDetailsAdminViewServer#default": default_contactDetailsAdminViewServer,
+  "/src/components/admin/FaqAdminViewServer#default": default_faqAdminViewServer,
+  "/src/components/admin/PrivacyPolicyAdminViewServer#default": default_privacyPolicyAdminViewServer,
   "/src/components/admin/AdminLoginView#default": default_adminLoginView,
   "/src/components/admin/AdminLogoutView#default": default_adminLogoutView,
   "/src/components/admin/AdminUnauthorizedView#default": default_adminUnauthorizedView

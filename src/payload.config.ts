@@ -12,8 +12,12 @@ import { Portfolio } from './collections/Portfolio'
 import { Services } from './collections/Services'
 import { Users } from './collections/Users'
 import { ContactFormConfig } from './globals/ContactFormConfig'
+import { ContactInfo } from './globals/ContactInfo'
+import { FaqContent } from './globals/FaqContent'
 import { HeroSection } from './globals/HeroSection'
 import { OwnerProfile } from './globals/OwnerProfile'
+import { PrivacyPolicy } from './globals/PrivacyPolicy'
+import { SiteBranding } from './globals/SiteBranding'
 import { SiteState } from './globals/SiteState'
 
 const filename = fileURLToPath(import.meta.url)
@@ -77,6 +81,16 @@ export default buildConfig({
           path: '/contact-details',
           exact: true,
         },
+        faq: {
+          Component: '/src/components/admin/FaqAdminViewServer',
+          path: '/faq',
+          exact: true,
+        },
+        privacyPolicy: {
+          Component: '/src/components/admin/PrivacyPolicyAdminViewServer',
+          path: '/privacy-policy',
+          exact: true,
+        },
       },
     },
     importMap: {
@@ -89,7 +103,16 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Services, BlogPosts, BlogCategories, Portfolio, ContactInquiries],
-  globals: [HeroSection, SiteState, OwnerProfile, ContactFormConfig],
+  globals: [
+    HeroSection,
+    SiteState,
+    OwnerProfile,
+    ContactFormConfig,
+    ContactInfo,
+    SiteBranding,
+    FaqContent,
+    PrivacyPolicy,
+  ],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',

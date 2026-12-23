@@ -9,6 +9,7 @@ import { getPublicContactDetails } from "@/src/lib/inquiries";
 import { getOwnerProfile } from "@/src/lib/ownerProfile";
 import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
 import { getPublishedFrontendServices } from "@/src/lib/services";
+import { getSiteBranding } from "@/src/lib/siteBranding";
 
 const WhyChooseUs = dynamic(() => import("@/components/sections/WhyChooseUs"));
 const Process = dynamic(() => import("@/components/sections/Process"));
@@ -22,18 +23,22 @@ const ContactSection = dynamic(
 
 export const revalidate = 300;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Digital Marketing Agency in Indore | NextAd",
-  description:
-    "Digital marketing agency in Indore offering SEO, Google Ads, Meta Ads, social media, and lead generation built for measurable business growth.",
-  path: "/",
-  absoluteTitle: true,
-  keywords: [
-    ...DEFAULT_SEO_KEYWORDS,
-    "best digital marketing agency Indore",
-    "digital growth partner India",
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getSiteBranding();
+
+  return buildPageMetadata({
+    title: branding.tabTitle,
+    description:
+      "Digital marketing agency in Indore offering SEO, Google Ads, Meta Ads, social media, and lead generation built for measurable business growth.",
+    path: "/",
+    absoluteTitle: true,
+    keywords: [
+      ...DEFAULT_SEO_KEYWORDS,
+      "best digital marketing agency Indore",
+      "digital growth partner India",
+    ],
+  });
+}
 
 export default async function Home() {
   const [

@@ -156,10 +156,12 @@ function ContactSpecialBackground({ active }: { active: boolean }) {
 
 export default function ContactSection({
   isPage = false,
+  hasHeroHeader = false,
   variant = "full",
   initialContact,
 }: {
   isPage?: boolean;
+  hasHeroHeader?: boolean;
   variant?: "full" | "compact";
   initialContact?: PublicContactDetails;
 }) {
@@ -170,23 +172,22 @@ export default function ContactSection({
   const [formConfig, setFormConfig] = useState<ContactFormSettings>(
     DEFAULT_CONTACT_FORM_SETTINGS,
   );
-  const [liveContact, setLiveContact] = useState<PublicContactDetails>(
-    initialContact ?? {
-      email: siteConfig.email,
-      phoneDisplay: siteConfig.phoneDisplay,
-      phoneHref: siteConfig.phoneHref,
-      whatsappNumber: siteConfig.whatsappNumber,
-      addressDisplay: siteConfig.address.display,
-      mapsUrl: siteConfig.address.mapsUrl,
-      openingHours: siteConfig.openingHours,
-      social: {
-        linkedin: siteConfig.social.linkedin,
-        instagram: siteConfig.social.instagram,
-        facebook: siteConfig.social.facebook,
-        extraLinks: [],
-      },
+  const [fetchedContact, setFetchedContact] = useState<PublicContactDetails>({
+    email: siteConfig.email,
+    phoneDisplay: siteConfig.phoneDisplay,
+    phoneHref: siteConfig.phoneHref,
+    whatsappNumber: siteConfig.whatsappNumber,
+    addressDisplay: siteConfig.address.display,
+    mapsUrl: siteConfig.address.mapsUrl,
+    openingHours: siteConfig.openingHours,
+    social: {
+      linkedin: siteConfig.social.linkedin,
+      instagram: siteConfig.social.instagram,
+      facebook: siteConfig.social.facebook,
+      extraLinks: [],
     },
-  );
+  });
+  const liveContact = initialContact ?? fetchedContact;
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<{
     type: "success" | "error" | null;
@@ -236,8 +237,8 @@ export default function ContactSection({
             facebookUrl: "",
             socialLinks: [],
           });
-          if (data.contact) {
-            setLiveContact(data.contact);
+          if (!initialContact && data.contact) {
+            setFetchedContact(data.contact);
           }
         }
       })
@@ -245,7 +246,7 @@ export default function ContactSection({
         // Keep default options if network or DB fetch fails.
       });
     return () => controller.abort();
-  }, [isCompact]);
+  }, [isCompact, initialContact]);
 
   const activeServiceOptions = formConfig.serviceOptions.filter(
     (opt) => opt.active,
@@ -261,6 +262,15 @@ export default function ContactSection({
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const acceptedTerms = formData.get("acceptedTerms") === "true";
+    if (!acceptedTerms) {
+      setStatus({
+        type: "error",
+        message: "Please accept the Terms & Conditions to submit your request.",
+      });
+      setLoading(false);
+      return;
+    }
     const data = Object.fromEntries(formData);
 
     try {
@@ -296,23 +306,31 @@ export default function ContactSection({
     }
   };
 
-  const HeadingTag = isPage ? "h1" : "h2";
+  const HeadingTag = isPage && !hasHeroHeader ? "h1" : "h2";
 
   return (
     <section
       ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className={`relative isolate overflow-hidden border-t border-white/10 bg-[#072027] text-white selection:bg-[#F3292C] selection:text-white ${
+      className={`relative isolate overflow-hidden bg-[#072027] text-white selection:bg-[#F3292C] selection:text-white ${
         isPage
-          ? "min-h-screen pb-24 pt-28 sm:pb-32 sm:pt-36"
-          : "py-24 sm:py-28"
+          ? hasHeroHeader
+            ? "pb-24 pt-12 sm:pb-32 sm:pt-16"
+            : "min-h-screen border-t border-white/10 pb-24 pt-28 sm:pb-32 sm:pt-36"
+          : "border-t border-white/10 py-24 sm:py-28"
       }`}
     >
       <ContactSpecialBackground active={!reduceMotion && bgInView} />
+      {hasHeroHeader && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-24 bg-gradient-to-b from-[#072027] to-transparent"
+        />
+      )}
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
-        {isPage && (
+        {isPage && !hasHeroHeader && (
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex flex-wrap items-center gap-2 text-xs text-white/55 sm:text-sm"
@@ -386,27 +404,29 @@ export default function ContactSection({
               )}
 
               {/* Email Link */}
-              <a
-                href={`mailto:${liveContact.email}`}
-                className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F3292C]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-              >
-                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F3292C]/20 text-[#F3292C] sm:h-12 sm:w-12">
-                    <Mail size={22} aria-hidden="true" />
+              {liveContact.email && (
+                <a
+                  href={`mailto:${liveContact.email}`}
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F3292C]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+                >
+                  <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F3292C]/20 text-[#F3292C] sm:h-12 sm:w-12">
+                      <Mail size={22} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold text-white/60">Email</span>
+                      <p className="break-all text-sm font-bold text-white transition-colors group-hover:text-[#FF9B00] sm:text-base">
+                        {liveContact.email}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="block text-xs font-semibold text-white/60">Email</span>
-                    <p className="break-all text-sm font-bold text-white transition-colors group-hover:text-[#FF9B00] sm:text-base">
-                      {liveContact.email}
-                    </p>
-                  </div>
-                </div>
-                <ArrowUpRight
-                  size={18}
-                  aria-hidden="true"
-                  className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF9B00]"
-                />
-              </a>
+                  <ArrowUpRight
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF9B00]"
+                  />
+                </a>
+              )}
 
               {/* Phone Link */}
               {liveContact.phoneDisplay && liveContact.phoneHref && (
@@ -434,29 +454,34 @@ export default function ContactSection({
               )}
 
               {/* Location Link (Google Maps) */}
-              <a
-                href={liveContact.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
-                    <MapPin size={22} aria-hidden="true" />
+              {liveContact.addressDisplay && (
+                <a
+                  href={
+                    liveContact.mapsUrl ||
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(liveContact.addressDisplay)}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF]/70 hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                      <MapPin size={22} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <span className="block text-xs font-semibold text-white/60">Location</span>
+                      <p className="text-base font-bold text-white transition-colors group-hover:text-[#2DD4BF]">
+                        {liveContact.addressDisplay}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-xs font-semibold text-white/60">Location</span>
-                    <p className="text-base font-bold text-white transition-colors group-hover:text-[#2DD4BF]">
-                      {liveContact.addressDisplay}
-                    </p>
-                  </div>
-                </div>
-                <ArrowUpRight
-                  size={18}
-                  aria-hidden="true"
-                  className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2DD4BF]"
-                />
-              </a>
+                  <ArrowUpRight
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2DD4BF]"
+                  />
+                </a>
+              )}
 
               {liveContact.openingHours && (
                 <div className="flex items-center gap-4 rounded-xl border border-white/15 bg-white/[0.05] p-4 backdrop-blur-sm">
@@ -790,8 +815,42 @@ export default function ContactSection({
                   </>
                 )}
 
-                {/* Submit Button */}
-                <div className="mt-auto space-y-3 pt-1">
+                {/* Terms & Conditions Checkbox */}
+                <div className="mt-auto space-y-4 pt-1">
+                  <label
+                    htmlFor={
+                      isCompact
+                        ? "compact-accept-terms"
+                        : "full-accept-terms"
+                    }
+                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs leading-relaxed text-slate-600 transition-colors hover:border-slate-300 sm:text-sm"
+                  >
+                    <input
+                      id={
+                        isCompact
+                          ? "compact-accept-terms"
+                          : "full-accept-terms"
+                      }
+                      name="acceptedTerms"
+                      type="checkbox"
+                      value="true"
+                      required
+                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#F3292C] focus:ring-2 focus:ring-[#F3292C]/30"
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <Link
+                        href="/terms-and-conditions"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#071B3A] underline decoration-[#F3292C]/50 underline-offset-2 transition-colors hover:text-[#F3292C]"
+                      >
+                        Terms &amp; Conditions
+                      </Link>{" "}
+                      and consent to NextAd contacting me regarding my enquiry. *
+                    </span>
+                  </label>
+
                   <button
                     type="submit"
                     disabled={loading}

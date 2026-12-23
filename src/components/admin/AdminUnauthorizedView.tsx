@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ShieldAlert } from 'lucide-react'
 
@@ -5,6 +6,17 @@ export default function AdminUnauthorizedView() {
   return (
     <main className="na-auth-shell">
       <section className="na-auth-card" aria-labelledby="na-unauth-title">
+        <div className="na-auth-brand">
+          <Image
+            src="/images/nextad-logo-wordmark.png"
+            alt="NextAd — Grow Beyond Limits."
+            width={1200}
+            height={418}
+            priority
+            className="na-auth-logo-img"
+          />
+          <small>CONTENT STUDIO</small>
+        </div>
         <div className="na-auth-unauth-icon">
           <ShieldAlert size={24} aria-hidden="true" />
         </div>

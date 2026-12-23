@@ -24,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/blog`, lastModified: STATIC_ROUTES_LAST_MODIFIED },
     { url: `${SITE_URL}/faq`, lastModified: STATIC_ROUTES_LAST_MODIFIED },
     { url: `${SITE_URL}/contact-us`, lastModified: STATIC_ROUTES_LAST_MODIFIED },
+    { url: `${SITE_URL}/privacy-policy`, lastModified: STATIC_ROUTES_LAST_MODIFIED },
+    { url: `${SITE_URL}/terms-and-conditions`, lastModified: STATIC_ROUTES_LAST_MODIFIED },
   ];
 
   const [posts, services, portfolio, authorsMap] = await Promise.all([

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
-import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, Inbox, PanelTop, Phone, Plus, Sparkles, UserCheck, Users } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, HelpCircle, Inbox, PanelTop, Phone, Plus, ShieldCheck, Sparkles, UserCheck, Users } from 'lucide-react'
 import { parseCMSBlogPost } from '@/data/cmsBlog'
 import { parseCMSPortfolioItem } from '@/data/cmsPortfolio'
 import { parseCMSService } from '@/data/cmsService'
@@ -212,6 +212,22 @@ export default async function CustomAdminLayout({
                   ? `${activeUsersCount} active · ${usersCount} total accounts`
                   : 'Create users, roles & active status'}
               </small>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="na-admin-content-card" href="/admin/faq">
+            <span className="na-admin-card-icon"><HelpCircle size={19} aria-hidden="true" /></span>
+            <span className="na-admin-card-copy">
+              <strong>FAQ</strong>
+              <small>Manage questions, answers &amp; categories on /faq</small>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="na-admin-content-card" href="/admin/privacy-policy">
+            <span className="na-admin-card-icon"><ShieldCheck size={19} aria-hidden="true" /></span>
+            <span className="na-admin-card-copy">
+              <strong>Privacy Policy</strong>
+              <small>Edit legal privacy sections on /privacy-policy</small>
             </span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

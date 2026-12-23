@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Globe } from "lucide-react";
 import NextAdLogo from "@/components/ui/NextAdLogo";
-import { services } from "@/data/services";
+import type { FrontendServiceItem } from "@/data/cmsService";
+import { services as defaultServices } from "@/data/services";
 import { siteConfig } from "@/src/lib/siteConfig";
 import type { PublicContactDetails } from "@/src/lib/inquiries";
 
@@ -61,9 +62,12 @@ function ExtraSocialIcon({ label, url }: { label: string; url: string }) {
 
 export default function Footer({
   contact,
+  services,
 }: {
   contact?: PublicContactDetails;
+  services?: FrontendServiceItem[];
 }) {
+  const footerServices = services ?? defaultServices;
   const email = contact?.email || siteConfig.email;
   const phoneDisplay = contact?.phoneDisplay || siteConfig.phoneDisplay;
   const phoneHref = contact?.phoneHref || siteConfig.phoneHref;
@@ -187,6 +191,8 @@ export default function Footer({
                 { label: "Blog", href: "/blog" },
                 { label: "FAQ", href: "/faq" },
                 { label: "Contact", href: "/contact-us" },
+                { label: "Privacy Policy", href: "/privacy-policy" },
+                { label: "Terms & Conditions", href: "/terms-and-conditions" },
               ].map((link) => (
                 <li key={link.label}>
                   <Link
@@ -208,7 +214,7 @@ export default function Footer({
               Our Expertise
             </h2>
             <ul className="space-y-4">
-              {services.map((service) => (
+              {footerServices.map((service) => (
                 <li key={service.id}>
                   <Link
                     href={service.href}
@@ -263,7 +269,29 @@ export default function Footer({
         {/* Bottom Bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/40 md:flex-row">
           <p>© 2026 {siteConfig.name}. {siteConfig.tagline}</p>
-          <p>{addressDisplay}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link
+              href="/privacy-policy"
+              prefetch={false}
+              className="transition-colors hover:text-white"
+            >
+              Privacy Policy
+            </Link>
+            <span className="hidden text-white/20 sm:inline" aria-hidden="true">
+              •
+            </span>
+            <Link
+              href="/terms-and-conditions"
+              prefetch={false}
+              className="transition-colors hover:text-white"
+            >
+              Terms &amp; Conditions
+            </Link>
+            <span className="hidden text-white/20 sm:inline" aria-hidden="true">
+              •
+            </span>
+            <p>{addressDisplay}</p>
+          </div>
         </div>
       </div>
     </footer>

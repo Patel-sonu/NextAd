@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import FaqExplorer from "@/components/sections/FaqExplorer";
 import JsonLd from "@/components/ui/JsonLd";
-import { activeFaqCategories, faqItems } from "@/data/faq";
+import { getActiveFaqCategories, getFaqItems } from "@/src/lib/faq";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
 import {
   buildPageMetadata,
@@ -23,8 +23,14 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
+export const revalidate = 300;
+
 export default async function FAQPage() {
-  const contact = await getPublicContactDetails();
+  const [contact, faqItems] = await Promise.all([
+    getPublicContactDetails(),
+    getFaqItems(),
+  ]);
+  const activeFaqCategories = getActiveFaqCategories(faqItems);
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

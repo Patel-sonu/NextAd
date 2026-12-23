@@ -89,6 +89,17 @@ export async function POST(request: Request) {
     const company = typeof body.company === 'string' ? body.company.trim() : ''
     const service = typeof body.service === 'string' ? body.service.trim() : ''
     const message = typeof body.message === 'string' ? body.message.trim() : ''
+    const acceptedTerms =
+      body.acceptedTerms === true ||
+      body.acceptedTerms === 'true' ||
+      body.acceptedTerms === 'on'
+
+    if (!acceptedTerms) {
+      return NextResponse.json(
+        { error: 'Please accept the Terms & Conditions to submit your request.' },
+        { status: 400 },
+      )
+    }
 
     if (!name || !message || (formVariant === 'compact' ? !phone : !email)) {
       return NextResponse.json(

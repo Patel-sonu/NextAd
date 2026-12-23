@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CMSServicePage from "@/components/sections/CMSServicePage";
 import ServiceDetailPage from "@/components/sections/ServiceDetailPage";
 import JsonLd from "@/components/ui/JsonLd";
 import {
@@ -7,25 +8,48 @@ import {
   getBreadcrumbJsonLd,
   getServiceJsonLd,
 } from "@/src/lib/seo";
+import { getPublishedServiceBySlug } from "@/src/lib/services";
 
-const title = "SEO Services in Indore";
-const description =
+export const revalidate = 300;
+
+const slug = "seo-services-indore";
+const defaultTitle = "SEO Services in Indore";
+const defaultDescription =
   "Improve website visibility with SEO services in Indore covering technical audits, on-page optimization, local SEO, content strategy, and Core Web Vitals.";
-const path = "/services/seo-services-indore";
+const path = `/services/${slug}`;
 
-export const metadata: Metadata = buildPageMetadata({
-  title,
-  description,
-  path,
-  keywords: [
-    "SEO Services in Indore",
-    "Local SEO Indore",
-    "Technical SEO India",
-    ...DEFAULT_SEO_KEYWORDS,
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
 
-export default function SEOPage() {
+  return buildPageMetadata({
+    title,
+    description,
+    path,
+    keywords: [
+      ...(cmsService ? [cmsService.title, cmsService.category] : []),
+      "SEO Services in Indore",
+      "Local SEO Indore",
+      "Technical SEO India",
+      ...DEFAULT_SEO_KEYWORDS,
+    ].filter(Boolean),
+  });
+}
+
+export default async function SEOPage() {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
+
   return (
     <>
       <JsonLd
@@ -38,7 +62,11 @@ export default function SEOPage() {
           ]),
         ]}
       />
-      <ServiceDetailPage serviceId="seo" />
+      {cmsService ? (
+        <CMSServicePage service={cmsService} />
+      ) : (
+        <ServiceDetailPage serviceId="seo" />
+      )}
     </>
   );
 }

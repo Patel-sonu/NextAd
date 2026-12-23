@@ -3,15 +3,19 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
+import { getPublishedFrontendServices } from "@/src/lib/services";
 
 export default async function SiteChrome({ children }: { children: ReactNode }) {
-  const contact = await getPublicContactDetails();
+  const [contact, services] = await Promise.all([
+    getPublicContactDetails(),
+    getPublishedFrontendServices(),
+  ]);
 
   return (
     <>
-      <Header whatsappNumber={contact.whatsappNumber} />
+      <Header whatsappNumber={contact.whatsappNumber} services={services} />
       <main>{children}</main>
-      <Footer contact={contact} />
+      <Footer contact={contact} services={services} />
       <WhatsAppFloat whatsappNumber={contact.whatsappNumber} />
     </>
   );

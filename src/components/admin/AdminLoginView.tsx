@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { AlertCircle, ArrowLeft, Eye, EyeOff, LoaderCircle, LogIn } from 'lucide-react'
 
@@ -43,11 +44,15 @@ export default function AdminLoginView() {
     <main className="na-auth-shell">
       <section className="na-auth-card" aria-labelledby="na-login-title">
         <div className="na-auth-brand">
-          <span className="na-admin-brand-mark">N</span>
-          <div>
-            <strong>NextAd</strong>
-            <small>CONTENT STUDIO</small>
-          </div>
+          <Image
+            src="/images/nextad-logo-wordmark.png"
+            alt="NextAd — Grow Beyond Limits."
+            width={1200}
+            height={418}
+            priority
+            className="na-auth-logo-img"
+          />
+          <small>CONTENT STUDIO</small>
         </div>
 
         <h1 id="na-login-title">Sign in</h1>

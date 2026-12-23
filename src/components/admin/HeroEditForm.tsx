@@ -135,8 +135,8 @@ export default function HeroEditForm() {
             <div className="na-admin-hero-preview">
               <div className="na-admin-preview-grid" aria-hidden="true" />
               <div className="na-admin-preview-content">
-                <p className="na-admin-preview-badge"><span /> NEXTAD <i>GROW BEYOND LIMITS.</i></p>
-                <h2 id="hero-preview-title">{content.title}</h2>
+                <p className="na-admin-preview-badge"><span /> NEXTAD <i>| GROW BEYOND LIMITS.</i></p>
+                <h1 id="hero-preview-title">{content.title}</h1>
                 <p className="na-admin-preview-description">{content.description}</p>
                 <div className="na-admin-preview-actions"><span>Book a Free Strategy Call</span><span>Explore Our Services</span></div>
               </div>

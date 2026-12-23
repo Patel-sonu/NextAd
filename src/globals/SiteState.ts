@@ -25,5 +25,20 @@ export const SiteState: GlobalConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    {
+      name: 'defaultBrandingSeeded',
+      type: 'checkbox',
+      defaultValue: false,
+    },
+    {
+      name: 'defaultFaqSeeded',
+      type: 'checkbox',
+      defaultValue: false,
+    },
+    {
+      name: 'defaultPrivacySeeded',
+      type: 'checkbox',
+      defaultValue: false,
+    },
   ],
 }

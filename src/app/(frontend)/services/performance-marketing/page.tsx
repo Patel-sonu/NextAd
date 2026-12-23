@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CMSServicePage from "@/components/sections/CMSServicePage";
 import ServiceDetailPage from "@/components/sections/ServiceDetailPage";
 import JsonLd from "@/components/ui/JsonLd";
 import {
@@ -7,24 +8,47 @@ import {
   getBreadcrumbJsonLd,
   getServiceJsonLd,
 } from "@/src/lib/seo";
+import { getPublishedServiceBySlug } from "@/src/lib/services";
 
-const title = "Performance Marketing Agency in Indore";
-const description =
+export const revalidate = 300;
+
+const slug = "performance-marketing";
+const defaultTitle = "Performance Marketing Agency in Indore";
+const defaultDescription =
   "Improve paid marketing efficiency with performance marketing strategies covering campaign planning, conversion tracking, audience insights, and reporting.";
-const path = "/services/performance-marketing";
+const path = `/services/${slug}`;
 
-export const metadata: Metadata = buildPageMetadata({
-  title,
-  description,
-  path,
-  keywords: [
-    "Performance Marketing Agency in Indore",
-    "ROI Paid Acquisition",
-    ...DEFAULT_SEO_KEYWORDS,
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
 
-export default function PerformanceMarketingPage() {
+  return buildPageMetadata({
+    title,
+    description,
+    path,
+    keywords: [
+      ...(cmsService ? [cmsService.title, cmsService.category] : []),
+      "Performance Marketing Agency in Indore",
+      "ROI Paid Acquisition",
+      ...DEFAULT_SEO_KEYWORDS,
+    ].filter(Boolean),
+  });
+}
+
+export default async function PerformanceMarketingPage() {
+  const cmsService = await getPublishedServiceBySlug(slug);
+  const title = cmsService?.title || defaultTitle;
+  const description =
+    cmsService?.description ||
+    cmsService?.intro ||
+    cmsService?.focus ||
+    defaultDescription;
+
   return (
     <>
       <JsonLd
@@ -37,7 +61,11 @@ export default function PerformanceMarketingPage() {
           ]),
         ]}
       />
-      <ServiceDetailPage serviceId="performance-marketing" />
+      {cmsService ? (
+        <CMSServicePage service={cmsService} />
+      ) : (
+        <ServiceDetailPage serviceId="performance-marketing" />
+      )}
     </>
   );
 }

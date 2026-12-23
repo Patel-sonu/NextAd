@@ -28,8 +28,10 @@ export function revalidateBlogRoutes(slug?: string) {
 
 export function revalidateServiceRoutes(slug?: string) {
   safeRevalidateTag("services");
+  safeRevalidatePath("/", "layout");
   safeRevalidatePath("/");
   safeRevalidatePath("/services");
+  safeRevalidatePath("/services", "layout");
   safeRevalidatePath("/sitemap.xml");
   if (slug) {
     safeRevalidatePath(`/services/${slug}`);
@@ -62,6 +64,8 @@ export function revalidateContactFormRoutes() {
   safeRevalidatePath("/");
   safeRevalidatePath("/contact-us");
   safeRevalidatePath("/faq");
+  safeRevalidatePath("/privacy-policy");
+  safeRevalidatePath("/terms-and-conditions");
 }
 
 export function revalidateAuthorRoutes(slug?: string) {
@@ -71,4 +75,23 @@ export function revalidateAuthorRoutes(slug?: string) {
   if (slug) {
     safeRevalidatePath(`/author/${slug}`);
   }
+}
+
+export function revalidateSiteBrandingRoutes() {
+  safeRevalidateTag("site-branding");
+  safeRevalidatePath("/", "layout");
+  safeRevalidatePath("/");
+  safeRevalidatePath("/api/favicon");
+}
+
+export function revalidateFaqRoutes() {
+  safeRevalidateTag("faq");
+  safeRevalidatePath("/faq");
+  safeRevalidatePath("/sitemap.xml");
+}
+
+export function revalidatePrivacyRoutes() {
+  safeRevalidateTag("privacy-policy");
+  safeRevalidatePath("/privacy-policy");
+  safeRevalidatePath("/sitemap.xml");
 }
