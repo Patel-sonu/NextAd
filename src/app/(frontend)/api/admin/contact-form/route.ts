@@ -109,7 +109,9 @@ export async function PATCH(request: Request) {
       : current.addressDisplay
 
   const mapsUrl =
-    typeof body.mapsUrl === 'string' ? body.mapsUrl.trim() : current.mapsUrl
+    typeof body.mapsUrl === 'string'
+      ? sanitizeSocialUrl(body.mapsUrl)
+      : current.mapsUrl
 
   const openingHours =
     typeof body.openingHours === 'string'

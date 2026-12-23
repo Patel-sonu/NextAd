@@ -260,6 +260,7 @@ export default function AnimatedFeatureCard({
           aria-hidden="true"
           className="absolute left-1/2 top-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2"
           style={{
+            willChange: !reduceMotion && play ? "transform" : undefined,
             background:
               "conic-gradient(from 0deg, transparent 0deg, transparent 220deg, #F3292C 290deg, #FF9B00 335deg, transparent 360deg)",
           }}

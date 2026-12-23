@@ -43,12 +43,23 @@ function pruneExpiredRevocations(store: RevocationStore) {
 }
 
 function getJwtSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET ||
-    process.env.PAYLOAD_SECRET ||
-    'nextad-fallback-dev-secret-change-in-env'
+  const secret = process.env.JWT_SECRET || process.env.PAYLOAD_SECRET
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'Missing JWT_SECRET or PAYLOAD_SECRET environment variable in production.',
+      )
+    }
+    return new TextEncoder().encode('nextad-fallback-dev-secret-change-in-env')
+  }
   return new TextEncoder().encode(secret)
 }
+
+export {
+  sanitizeGoogleMapsEmbedUrl,
+  sanitizeHref,
+  sanitizeHttpUrl,
+} from './url'
 
 export function resolveUserRole(role: unknown): UserRole {
   if (role === 'user') return 'user'

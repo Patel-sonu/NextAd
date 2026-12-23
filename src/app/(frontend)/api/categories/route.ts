@@ -9,18 +9,32 @@ import {
   ensureDefaultCategoriesSeeded,
   getAllAdminBlogCategories,
 } from '@/src/lib/blogPosts'
+import { requireActiveAdminRequest } from '@/src/lib/adminAuth'
+import { isActiveAdminUser } from '@/src/lib/security'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const includeDeleted = searchParams.get('includeDeleted') === '1'
+  const wantsDeleted = searchParams.get('includeDeleted') === '1'
+  const verifiedAdmin = wantsDeleted
+    ? await requireActiveAdminRequest(request)
+    : null
   const categories = await getAllAdminBlogCategories()
   const active = categories.filter((c) => !c.deleted && c.status !== 'deleted')
 
+  if (verifiedAdmin) {
+    return Response.json(
+      {
+        categories,
+        categoryGroups: groupActiveCategories(active),
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    )
+  }
+
   return Response.json(
     {
-      categories: includeDeleted ? categories : active,
       categoryGroups: groupActiveCategories(active),
     },
     { headers: { 'Cache-Control': 'no-store' } },
@@ -30,7 +44,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
+  if (!isActiveAdminUser(user)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

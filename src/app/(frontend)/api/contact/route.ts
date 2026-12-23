@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
-import { parseContactInquiry, type ContactInquiryExtraField } from '@/data/contactForm'
+import { type ContactInquiryExtraField } from '@/data/contactForm'
 import { getContactFormSettings } from '@/src/lib/inquiries'
 
 export const dynamic = 'force-dynamic'
@@ -118,6 +118,8 @@ export async function POST(request: Request) {
       name.length > 120 ||
       email.length > 160 ||
       phone.length > 40 ||
+      company.length > 160 ||
+      service.length > 160 ||
       message.length > 4000
     ) {
       return NextResponse.json(
@@ -151,7 +153,7 @@ export async function POST(request: Request) {
     }
 
     const payload = await getPayload({ config })
-    const created = await payload.create({
+    await payload.create({
       collection: 'contact-inquiries',
       data: {
         name,
@@ -170,8 +172,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: true,
-        inquiry: parseContactInquiry(created as unknown as Record<string, unknown>),
-        message: 'Strategy call request received!',
+        message:
+          'Thank you! Your request has been received. Our team will reach out within 4 business hours.',
       },
       { status: 201 },
     )

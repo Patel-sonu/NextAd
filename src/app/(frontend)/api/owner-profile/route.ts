@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { parseOwnerProfile } from '@/data/ownerProfile'
 import { getOwnerProfile } from '@/src/lib/ownerProfile'
+import { isActiveAdminUser } from '@/src/lib/security'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,7 @@ export async function GET() {
 async function handleSave(request: Request) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
+  if (!isActiveAdminUser(user)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

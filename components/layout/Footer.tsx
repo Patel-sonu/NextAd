@@ -191,8 +191,6 @@ export default function Footer({
                 { label: "Blog", href: "/blog" },
                 { label: "FAQ", href: "/faq" },
                 { label: "Contact", href: "/contact-us" },
-                { label: "Privacy Policy", href: "/privacy-policy" },
-                { label: "Terms & Conditions", href: "/terms-and-conditions" },
               ].map((link) => (
                 <li key={link.label}>
                   <Link

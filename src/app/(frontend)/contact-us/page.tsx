@@ -14,6 +14,10 @@ import {
   DEFAULT_SEO_KEYWORDS,
   getBreadcrumbJsonLd,
 } from "@/src/lib/seo";
+import {
+  sanitizeGoogleMapsEmbedUrl,
+  sanitizeHttpUrl,
+} from "@/src/lib/security";
 
 const DEFAULT_PLACE_NAME = "NextAd - Digital Marketing Agency Indore";
 const DEFAULT_ADDRESS =
@@ -36,16 +40,17 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 function buildGoogleMapsEmbedUrl(address: string, mapLink?: string | null): string {
-  const rawLink = mapLink?.trim() || "";
+  const safeRawLink = sanitizeHttpUrl(mapLink);
 
   if (
-    rawLink &&
-    (rawLink.includes("/maps/embed") || rawLink.includes("output=embed"))
+    safeRawLink &&
+    (safeRawLink.includes("/maps/embed") || safeRawLink.includes("output=embed"))
   ) {
-    return rawLink;
+    const safeEmbed = sanitizeGoogleMapsEmbedUrl(safeRawLink);
+    if (safeEmbed) return safeEmbed;
   }
 
-  const coordsMatch = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(rawLink);
+  const coordsMatch = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(safeRawLink);
   if (coordsMatch) {
     const [, lat, lng] = coordsMatch;
     const query = address.trim() || `${lat},${lng}`;
@@ -93,7 +98,7 @@ async function getContactInfoDetails(): Promise<{
     const hasConfiguredAddress = Boolean(contact?.address?.trim());
     const addressDisplay =
       contact?.address?.trim() || DEFAULT_ADDRESS || fallback.addressDisplay;
-    const rawMapLink = contact?.mapLink?.trim() || "";
+    const rawMapLink = sanitizeHttpUrl(contact?.mapLink);
     const mapsUrl =
       rawMapLink ||
       (!hasConfiguredAddress

@@ -7,7 +7,12 @@ import SmartMediaImage from '@/components/ui/SmartMediaImage'
 import { isDisplayableImage } from '@/data/cmsBlog'
 import { getPublicAuthorBySlugOrId } from '@/src/lib/authors'
 import { getPublishedBlogPostsByAuthor } from '@/src/lib/blogPosts'
-import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from '@/src/lib/seo'
+import JsonLd from '@/components/ui/JsonLd'
+import {
+  buildPageMetadata,
+  DEFAULT_SEO_KEYWORDS,
+  getBreadcrumbJsonLd,
+} from '@/src/lib/seo'
 
 export const revalidate = 300
 
@@ -83,8 +88,15 @@ export default async function AuthorProfilePage({ params }: Props) {
       : null,
   ].filter((item): item is NonNullable<typeof item> => Boolean(item))
 
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: author.name, path: `/author/${author.slug}` },
+  ])
+
   return (
     <main className="min-h-screen bg-white pb-24 text-[#071B3A] sm:pb-32">
+      <JsonLd data={breadcrumbJsonLd} />
       <header className="bg-[#EFF6FF] pb-14 pt-28 sm:pb-20 sm:pt-32">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10">
           <nav

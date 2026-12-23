@@ -6,6 +6,7 @@ import {
   parseCMSBlogCategory,
 } from '@/data/cmsBlog'
 import { getAllAdminBlogCategories } from '@/src/lib/blogPosts'
+import { isActiveAdminUser } from '@/src/lib/security'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +16,7 @@ export async function PATCH(
 ) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
+  if (!isActiveAdminUser(user)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -117,7 +118,7 @@ export async function DELETE(
 ) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
+  if (!isActiveAdminUser(user)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

@@ -398,11 +398,11 @@ export default function ServiceDetailPage({
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link
-                href="#service-approach"
+                href="/services"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
               >
-                Explore our approach
-                <ChevronDown size={16} aria-hidden="true" />
+                View all services
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </motion.div>

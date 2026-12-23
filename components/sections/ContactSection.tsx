@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import {
+  AlertCircle,
   ArrowUpRight,
   CheckCircle2,
   ChevronRight,
@@ -16,6 +17,7 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 
 import {
@@ -193,6 +195,44 @@ export default function ContactSection({
     type: "success" | "error" | null;
     message: string;
   }>({ type: null, message: "" });
+  const [toast, setToast] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (type: "success" | "error", message: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ type, message });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 10000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+    if (!status.type) return;
+    statusRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "center",
+    });
+    statusRef.current?.focus({ preventScroll: true });
+
+    if (status.type === "success") {
+      statusTimerRef.current = setTimeout(() => {
+        setStatus({ type: null, message: "" });
+      }, 10000);
+    }
+  }, [status, reduceMotion]);
 
   useEffect(() => {
     if (isCompact) return;
@@ -264,10 +304,10 @@ export default function ContactSection({
     const formData = new FormData(form);
     const acceptedTerms = formData.get("acceptedTerms") === "true";
     if (!acceptedTerms) {
-      setStatus({
-        type: "error",
-        message: "Please accept the Terms & Conditions to submit your request.",
-      });
+      const errorMsg =
+        "Please accept the Terms & Conditions to submit your request.";
+      setStatus({ type: "error", message: errorMsg });
+      showToast("error", errorMsg);
       setLoading(false);
       return;
     }
@@ -281,26 +321,24 @@ export default function ContactSection({
       });
 
       if (res.ok) {
-        setStatus({
-          type: "success",
-          message:
-            "Thank you! Your growth review request has been received. Our team will reach out within 4 business hours to confirm your session.",
-        });
+        const successMsg =
+          "Thank you! Your growth review request has been received. Our team will reach out within 4 business hours to confirm your session.";
+        setStatus({ type: "success", message: successMsg });
+        showToast("success", successMsg);
         form.reset();
       } else {
         const errorData = await res.json().catch(() => ({}));
-        setStatus({
-          type: "error",
-          message:
-            errorData.error ||
-            "Something went wrong. Please try again or reach out on WhatsApp directly.",
-        });
+        const errorMsg =
+          errorData.error ||
+          "Something went wrong. Please try again or reach out on WhatsApp directly.";
+        setStatus({ type: "error", message: errorMsg });
+        showToast("error", errorMsg);
       }
     } catch {
-      setStatus({
-        type: "error",
-        message: "Network error. Please check your connection or reach out on WhatsApp.",
-      });
+      const errorMsg =
+        "Network error. Please check your connection or reach out on WhatsApp.";
+      setStatus({ type: "error", message: errorMsg });
+      showToast("error", errorMsg);
     } finally {
       setLoading(false);
     }
@@ -322,6 +360,55 @@ export default function ContactSection({
       }`}
     >
       <ContactSpecialBackground active={!reduceMotion && bgInView} />
+      {/* Floating Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role={toast.type === "error" ? "alert" : "status"}
+            aria-live="polite"
+            initial={reduceMotion ? false : { opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.97 }}
+            transition={{ duration: 0.25, ease: EASE }}
+            className={`fixed right-4 top-24 z-[120] flex w-[calc(100vw-2rem)] max-w-md items-start gap-3 rounded-2xl border p-4 shadow-2xl backdrop-blur-md sm:right-6 ${
+              toast.type === "success"
+                ? "border-emerald-400/40 bg-[#052E23]/95 text-emerald-50"
+                : "border-red-400/40 bg-[#3B0D11]/95 text-red-50"
+            }`}
+          >
+            {toast.type === "success" ? (
+              <CheckCircle2
+                size={20}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-emerald-400"
+              />
+            ) : (
+              <AlertCircle
+                size={20}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-red-400"
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold">
+                {toast.type === "success" ? "Request Received" : "Submission Issue"}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed opacity-90 sm:text-sm">
+                {toast.message}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close notification"
+              onClick={() => setToast(null)}
+              className="rounded-lg p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {hasHeroHeader && (
         <div
           aria-hidden="true"
@@ -577,16 +664,33 @@ export default function ContactSection({
                 </p>
               </div>
 
-              {/* Status Alert */}
+              {/* Status Alert (auto-scrolled into view on submit) */}
               {status.type && (
                 <div
-                  className={`mb-6 rounded-xl p-4 text-sm font-semibold ${
+                  ref={statusRef}
+                  tabIndex={-1}
+                  role={status.type === "error" ? "alert" : "status"}
+                  aria-live="polite"
+                  className={`mb-6 flex scroll-mt-28 items-start gap-3 rounded-xl p-4 text-sm font-semibold outline-none ${
                     status.type === "success"
                       ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
                       : "border border-red-200 bg-red-50 text-red-800"
                   }`}
                 >
-                  {status.message}
+                  {status.type === "success" ? (
+                    <CheckCircle2
+                      size={18}
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-emerald-600"
+                    />
+                  ) : (
+                    <AlertCircle
+                      size={18}
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-red-600"
+                    />
+                  )}
+                  <span>{status.message}</span>
                 </div>
               )}
 

@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -162,13 +163,14 @@ function PrincipleVisual({
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
                 <motion.div
-                  className={`h-full rounded-full ${row.winner
+                  className={`h-full w-full origin-left rounded-full ${row.winner
                     ? "bg-gradient-to-r from-[#F3292C] to-[#FF9B00] shadow-[0_0_16px_rgba(255,155,0,0.5)]"
                     : "bg-white/25"
                     }`}
-                  initial={{ width: "12%" }}
-                  animate={{ width: play ? row.width : "12%" }}
-                  transition={{ duration: 0.75, delay: i * 0.12, ease: EASE }}
+                  style={{ willChange: "transform" }}
+                  initial={{ scaleX: 0.12 }}
+                  animate={{ scaleX: play ? parseFloat(row.width) / 100 : 0.12 }}
+                  transition={{ duration: 0.42, delay: i * 0.06, ease: EASE }}
                 />
               </div>
             </div>
@@ -201,10 +203,11 @@ function PrincipleVisual({
               </div>
               <div className="h-1.5 w-12 overflow-hidden rounded-full bg-white/10">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#F3292C] to-[#FF9B00]"
-                  initial={{ width: "20%" }}
-                  animate={{ width: play ? "100%" : "20%" }}
-                  transition={{ duration: 0.7, delay: 0.15 + i * 0.15, ease: EASE }}
+                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#F3292C] to-[#FF9B00]"
+                  style={{ willChange: "transform" }}
+                  initial={{ scaleX: 0.2 }}
+                  animate={{ scaleX: play ? 1 : 0.2 }}
+                  transition={{ duration: 0.4, delay: 0.06 + i * 0.06, ease: EASE }}
                 />
               </div>
             </motion.div>
@@ -236,7 +239,7 @@ function PrincipleVisual({
             strokeLinecap="round"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: play ? 1 : 0.15 }}
-            transition={{ duration: 1.1, ease: EASE }}
+            transition={{ duration: 0.55, ease: EASE }}
           />
           {[
             { cx: 24, cy: 64, color: "#F3292C" },
@@ -282,12 +285,15 @@ function PrincipleVisual({
               <motion.rect
                 key={i}
                 x={x}
+                y={y}
                 width={bw}
+                height={h}
                 rx={4}
                 fill="url(#why-outcome-bar)"
-                initial={{ y: 84, height: 0 }}
-                animate={{ y: play ? y : 84, height: play ? h : 0 }}
-                transition={{ duration: 0.65, delay: i * 0.07, ease: EASE }}
+                style={{ transformBox: "fill-box", transformOrigin: "bottom", willChange: "transform" }}
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: play ? 1 : 0 }}
+                transition={{ duration: 0.38, delay: i * 0.04, ease: EASE }}
               />
             );
           })}
@@ -300,7 +306,7 @@ function PrincipleVisual({
             strokeLinejoin="round"
             initial={{ pathLength: 0, opacity: 0 }}
             animate={{ pathLength: play ? 1 : 0, opacity: play ? 0.95 : 0 }}
-            transition={{ duration: 0.9, delay: 0.25, ease: "easeOut" }}
+            transition={{ duration: 0.5, delay: 0.12, ease: "easeOut" }}
           />
           <motion.circle
             cx={200}
@@ -311,7 +317,7 @@ function PrincipleVisual({
             strokeWidth={1.5}
             initial={{ scale: 0 }}
             animate={{ scale: play ? 1 : 0 }}
-            transition={{ delay: 0.95, type: "spring", stiffness: 280, damping: 14 }}
+            transition={{ delay: 0.48, type: "spring", stiffness: 360, damping: 18 }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />
         </svg>
@@ -338,7 +344,7 @@ function PrincipleVisual({
               strokeLinecap="round"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: play ? 1 : 0.2 }}
-              transition={{ duration: 0.85, delay: i * 0.14, ease: EASE }}
+              transition={{ duration: 0.45, delay: i * 0.07, ease: EASE }}
             />
           ))}
 
@@ -370,12 +376,12 @@ function PrincipleVisual({
               cx={pt.cx}
               cy={pt.cy}
               r={4.5}
-              fill="#071126s"
+              fill="#071126"
               stroke="#FF9B00"
               strokeWidth={2}
               initial={{ scale: 0.6, opacity: 0.4 }}
               animate={{ scale: play ? 1 : 0.6, opacity: play ? 1 : 0.4 }}
-              transition={{ duration: 0.4, delay: 0.45 + i * 0.12 }}
+              transition={{ duration: 0.28, delay: 0.22 + i * 0.06 }}
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
             />
           ))}
@@ -408,11 +414,13 @@ function CardBody({
   value,
   index,
   play,
+  interactive = true,
   fillHeight = false,
 }: {
   value: Value;
   index: number;
   play: boolean;
+  interactive?: boolean;
   fillHeight?: boolean;
 }) {
   return (
@@ -424,6 +432,7 @@ function CardBody({
       description={value.description}
       points={value.points}
       play={play}
+      interactive={interactive}
       compact
       className={fillHeight ? "h-full" : ""}
       surfaceClassName="p-6 sm:p-7 xl:p-8"
@@ -457,24 +466,38 @@ function StackCard({
   q: MotionValue<number>;
   active: number;
 }) {
+  const isCurrent = active === index;
   const y = useTransform(q, (v) => {
-    const enter = clamp((v - (index - 0.85)) / 0.85);
-    const cover = clamp((v - index) / 0.85);
+    const enter = clamp((v - (index - 0.72)) / 0.72);
+    const cover = clamp((v - index) / 0.72);
     return `${(1 - enter) * 105 - cover * 3}%`;
   });
-  const scale = useTransform(q, (v) => 1 - clamp((v - index) / 0.85) * 0.06);
-  const dim = useTransform(q, [index, index + 0.85], [0, 0.6]);
+  const scale = useTransform(q, (v) => 1 - clamp((v - index) / 0.72) * 0.055);
+  const dim = useTransform(q, [index, index + 0.72], [0, 0.58]);
 
   return (
     <motion.div
-      aria-hidden={active !== index}
-      style={{ y, scale, zIndex: index, transformOrigin: "top center" }}
-      className="absolute inset-0"
+      aria-hidden={!isCurrent}
+      style={{
+        y,
+        scale,
+        zIndex: index,
+        transformOrigin: "top center",
+        willChange: "transform",
+        backfaceVisibility: "hidden",
+      }}
+      className="absolute inset-0 transform-gpu"
     >
-      <CardBody value={value} index={index} play={active === index} fillHeight />
+      <CardBody
+        value={value}
+        index={index}
+        play={isCurrent}
+        interactive={isCurrent}
+        fillHeight
+      />
       <motion.div
         aria-hidden="true"
-        style={{ opacity: dim }}
+        style={{ opacity: dim, willChange: "opacity" }}
         className="pointer-events-none absolute inset-0 rounded-2xl bg-[#030814]"
       />
     </motion.div>
@@ -651,13 +674,19 @@ function WhyChooseUsScrollLayout({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
+  // Light spring smooths discrete mouse-wheel ticks for buttery 60fps card glides
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    mass: 0.35,
+  });
   // 0 .. N-1 across the first 90% of the scroll, then a short pause on the last card
-  const q = useTransform(scrollYProgress, [0, 0.9], [0, N - 1]);
+  const q = useTransform(smoothProgress, [0, 0.9], [0, N - 1]);
   const railFill = useTransform(q, [0, N - 1], [0, 1]);
   const [active, setActive] = useState(0);
 
   useMotionValueEvent(q, "change", (v) => {
-    const next = Math.round(v);
+    const next = Math.max(0, Math.min(N - 1, Math.round(v)));
     setActive((prev) => (prev === next ? prev : next));
   });
 
@@ -677,9 +706,12 @@ function WhyChooseUsScrollLayout({
         ref={sectionRef}
         aria-labelledby="why-nextad-heading"
         className="relative border-t border-white/10 bg-[#030814]"
-        style={{ height: `${N * 90}vh` }}
+        style={{ height: `${N * 52}vh` }}
       >
-        <div className="sticky top-0 h-screen overflow-hidden">
+        <div
+          className="sticky top-0 h-screen overflow-hidden"
+          style={{ contain: "layout paint" }}
+        >
           <Background q={q} />
 
           <div className="relative z-10 mx-auto flex h-full max-w-[1380px] items-center px-6 pb-6 pt-20 lg:px-10 xl:pb-8 xl:pt-24">

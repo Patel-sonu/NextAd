@@ -67,7 +67,7 @@ export default function CMSServicePage({
             {service.intro && <p {...editable('intro')} className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{service.intro}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/contact-us" className="inline-flex items-center gap-2 rounded-lg bg-[#F3292C] px-5 py-3 text-sm font-bold text-white hover:bg-[#d81e23]">Discuss your goals <ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link href="#service-content" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white/85 hover:bg-white/10">Explore this service</Link>
+              <Link href="/services" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white/85 hover:bg-white/10">View all services</Link>
             </div>
           </div>
           {(service.focus || service.metricLabel || service.metricValue || process.length > 0) && (

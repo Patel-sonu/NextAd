@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { parseCMSService } from '@/data/cmsService'
+import { isActiveAdminUser } from '@/src/lib/security'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +11,7 @@ export async function DELETE(
 ) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!user) {
+  if (!isActiveAdminUser(user)) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

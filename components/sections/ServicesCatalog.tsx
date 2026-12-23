@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Sparkles,
@@ -146,13 +145,13 @@ export default function ServicesCatalog({
                 Find the right service
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <a
-                href="#all-services"
+              <Link
+                href="/portfolio"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-6 py-3.5 text-sm font-semibold text-[#071B3A] transition-colors hover:bg-white"
               >
-                Browse all services
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+                View our work
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
           </motion.div>
         </section>

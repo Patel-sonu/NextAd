@@ -16,6 +16,7 @@ import SmartMediaImage from '@/components/ui/SmartMediaImage'
 import { isDisplayableImage } from '@/data/cmsBlog'
 import type { PortfolioItem } from '@/data/portfolio'
 import { uploadImageToMedia } from '@/src/components/admin/imageUpload'
+import { sanitizeHttpUrl } from '@/src/lib/url'
 
 export type PortfolioPreviewField =
   | 'title'
@@ -233,11 +234,11 @@ export default function CMSPortfolioPage({
                     className="font-semibold text-white"
                   />
                 </div>
-                {item.liveUrl && !isEditable && (
+                {sanitizeHttpUrl(item.liveUrl) && !isEditable && (
                   <a
-                    href={item.liveUrl}
+                    href={sanitizeHttpUrl(item.liveUrl)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#F3292C] sm:ml-auto"
                   >
                     Visit Project <ExternalLink size={13} aria-hidden="true" />

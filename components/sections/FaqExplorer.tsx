@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { FaqCategory, FaqItem } from "@/data/faq";
+import { sanitizeHref } from "@/src/lib/url";
 import { siteConfig } from "@/src/lib/siteConfig";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
@@ -296,17 +297,28 @@ export default function FaqExplorer({
                             <span className="font-semibold uppercase tracking-wider text-slate-400">
                               Related:
                             </span>
-                            {faq.links.map((link) => (
-                              <Link
-                                key={`${faq.id}-${link.href}`}
-                                href={link.href}
-                                tabIndex={isOpen ? undefined : -1}
-                                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-semibold text-[#FF9B00] transition-colors hover:border-[#FF9B00]/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-                              >
-                                {link.label}
-                                <ArrowRight size={12} aria-hidden="true" />
-                              </Link>
-                            ))}
+                            {faq.links
+                              .map((link) => ({
+                                ...link,
+                                safeHref: sanitizeHref(link.href),
+                              }))
+                              .filter((link) => Boolean(link.safeHref))
+                              .map((link) => {
+                                const isExternal = link.safeHref.startsWith("http");
+                                return (
+                                  <Link
+                                    key={`${faq.id}-${link.safeHref}`}
+                                    href={link.safeHref}
+                                    target={isExternal ? "_blank" : undefined}
+                                    rel={isExternal ? "noopener noreferrer" : undefined}
+                                    tabIndex={isOpen ? undefined : -1}
+                                    className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-semibold text-[#FF9B00] transition-colors hover:border-[#FF9B00]/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
+                                  >
+                                    {link.label}
+                                    <ArrowRight size={12} aria-hidden="true" />
+                                  </Link>
+                                );
+                              })}
                           </div>
                         )}
                       </div>

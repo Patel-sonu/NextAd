@@ -59,7 +59,13 @@ export default function Header({
     : "";
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const closeMobileMenu = () => {
+    setMenuOpen(false);
+    setMobileServicesOpen(false);
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -79,7 +85,7 @@ export default function Header({
           href="/"
           className="transition-opacity hover:opacity-90 flex items-center"
           aria-label="NextAd — Grow Beyond Limits"
-          onClick={() => setMenuOpen(false)}
+          onClick={closeMobileMenu}
         >
           <NextAdLogo variant="dark" compact priority />
         </Link>
@@ -99,6 +105,8 @@ export default function Header({
           {/* Services Dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
+              type="button"
+              aria-expanded={servicesOpen}
               onClick={() => setServicesOpen((prev) => !prev)}
               onMouseEnter={() => setServicesOpen(true)}
               className="flex items-center gap-1 text-sm font-semibold text-white/80 transition-colors duration-200 hover:text-white"
@@ -164,7 +172,12 @@ export default function Header({
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() =>
+              setMenuOpen((open) => {
+                if (open) setMobileServicesOpen(false);
+                return !open;
+              })
+            }
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 md:hidden"
           >
             {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
@@ -182,53 +195,71 @@ export default function Header({
           <div className="flex flex-col gap-2">
             <Link
               href="/"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
             >
               Home
             </Link>
             <Link
               href="/about-us"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
             >
               About
             </Link>
 
-            {/* Mobile Services Section */}
-            <div className="rounded-xl px-4 py-2.5">
-              <span className="text-base font-semibold text-white/90">Services</span>
-              <div className="mt-2 ml-2 flex flex-col gap-1 border-l border-white/10 pl-3">
-                {navServices.map((service) => (
-                  <Link
-                    key={service.id}
-                    href={service.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="text-sm text-white/70 py-1.5 hover:text-white transition-colors"
-                  >
-                    {service.title}
-                  </Link>
-                ))}
-              </div>
+            {/* Mobile Services Accordion (collapsed by default) */}
+            <div>
+              <button
+                type="button"
+                aria-expanded={mobileServicesOpen}
+                aria-controls="mobile-services-list"
+                onClick={() => setMobileServicesOpen((open) => !open)}
+                className="flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-left text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
+              >
+                <span>Services</span>
+                <ChevronDown
+                  size={18}
+                  aria-hidden="true"
+                  className={`text-white/70 transition-transform duration-200 ${mobileServicesOpen ? "rotate-180 text-[#FF9B00]" : ""}`}
+                />
+              </button>
+              {mobileServicesOpen && (
+                <div
+                  id="mobile-services-list"
+                  className="mt-1 ml-4 flex flex-col gap-1 border-l border-white/15 pl-3"
+                >
+                  {navServices.map((service) => (
+                    <Link
+                      key={service.id}
+                      href={service.href}
+                      onClick={closeMobileMenu}
+                      className="rounded-lg px-2 py-1.5 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                    >
+                      {service.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Link
               href="/portfolio"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
             >
               Portfolio
             </Link>
             <Link
               href="/blog"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
             >
               Blog
             </Link>
             <Link
               href="/contact-us"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMobileMenu}
               className="rounded-xl px-4 py-2.5 text-base font-semibold text-white/90 transition-colors hover:bg-white/10"
             >
               Contact

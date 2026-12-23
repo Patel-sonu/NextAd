@@ -263,17 +263,18 @@ function GrowthVisual({ shape, label, value }: { shape: number[]; label: string;
 /* ------------------------------------------------------------------ */
 /* Section                                                            */
 /* ------------------------------------------------------------------ */
-const SLIDE_WINDOW_SIZE = 6;
+const MAX_HOME_SERVICES = 5;
 
 export default function Services({
   initialServices,
 }: {
   initialServices?: FrontendServiceItem[];
 }) {
-  const serviceItems =
+  const allServices =
     initialServices && initialServices.length > 0
       ? initialServices
       : FALLBACK_FRONTEND_SERVICES;
+  const serviceItems = allServices.slice(0, MAX_HOME_SERVICES);
 
   const reduceMotion = !!useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
@@ -296,14 +297,6 @@ export default function Services({
     growthShapes[active.id] ??
     growthShapes[active.slug] ??
     growthShapes.seo;
-
-  const hasOverflow = serviceItems.length > SLIDE_WINDOW_SIZE;
-  const totalSlides = Math.max(1, Math.ceil(serviceItems.length / SLIDE_WINDOW_SIZE));
-  const currentSlide = Math.floor(safeActiveIndex / SLIDE_WINDOW_SIZE);
-  const slideStart = currentSlide * SLIDE_WINDOW_SIZE;
-  const visibleTabs = hasOverflow
-    ? serviceItems.slice(slideStart, slideStart + SLIDE_WINDOW_SIZE)
-    : serviceItems;
 
   /* Autoplay with a progress bar on the active row */
   const progress = useMotionValue(0);
@@ -331,11 +324,6 @@ export default function Services({
     setLocked(true);
     setActiveIndex(next);
     if (moveFocus) tabRefs.current[next]?.focus();
-  };
-
-  const goSlide = (delta: -1 | 1) => {
-    const nextSlide = (currentSlide + delta + totalSlides) % totalSlides;
-    select(nextSlide * SLIDE_WINDOW_SIZE);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -417,8 +405,7 @@ export default function Services({
                   onKeyDown={onKeyDown}
                   className="flex min-w-0 flex-1 flex-col gap-1"
                 >
-                  {visibleTabs.map((service, localIndex) => {
-                    const index = slideStart + localIndex;
+                  {serviceItems.map((service, index) => {
                     const Icon = getServiceIcon(service.iconKey);
                     const isActive = index === safeActiveIndex;
                     return (
@@ -494,42 +481,6 @@ export default function Services({
                 {String(safeActiveIndex + 1).padStart(2, "0")} / {String(serviceItems.length).padStart(2, "0")}
               </p>
             </div>
-
-            {hasOverflow && (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-4 lg:mt-5 lg:justify-between">
-                <div className="hidden items-center gap-2 lg:flex">
-                  <button
-                    type="button"
-                    onClick={() => goSlide(-1)}
-                    aria-label="Previous services slide"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/80 transition-colors hover:border-[#FF9B00]/60 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-                  >
-                    <ChevronLeft size={16} aria-hidden="true" />
-                  </button>
-                  <span className="px-1.5 text-xs font-semibold tracking-wider text-white/65">
-                    {String(currentSlide + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => goSlide(1)}
-                    aria-label="Next services slide"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 transition-colors hover:border-[#FF9B00]/60 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-                  >
-                    <span>Next</span>
-                    <ChevronRight size={15} aria-hidden="true" />
-                  </button>
-                </div>
-
-                <Link
-                  href="/services"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#FF9B00]/45 bg-[#FF9B00]/15 px-3.5 py-2 text-xs font-bold text-[#FF9B00] transition-all hover:bg-[#FF9B00] hover:text-[#030814] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF9B00]"
-                >
-                  <LayoutGrid size={14} aria-hidden="true" />
-                  <span>All Services ({serviceItems.length})</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            )}
           </div>
 
           {/* Right: detail card (shifted right with generous gap from list) */}
@@ -585,7 +536,9 @@ export default function Services({
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#FF9B00]/60 hover:text-[#FF9B00] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF9B00]"
             >
               <LayoutGrid size={15} aria-hidden="true" />
-              View all services
+              {allServices.length > MAX_HOME_SERVICES
+                ? `View all services (${allServices.length})`
+                : "View all services"}
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <Link
