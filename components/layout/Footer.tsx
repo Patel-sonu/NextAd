@@ -68,13 +68,13 @@ export default function Footer({
   services?: FrontendServiceItem[];
 }) {
   const footerServices = services ?? defaultServices;
-  const email = contact?.email || siteConfig.email;
-  const phoneDisplay = contact?.phoneDisplay || siteConfig.phoneDisplay;
-  const phoneHref = contact?.phoneHref || siteConfig.phoneHref;
-  const addressDisplay = contact?.addressDisplay || siteConfig.address.display;
-  const linkedin = contact?.social.linkedin || siteConfig.social.linkedin;
-  const instagram = contact?.social.instagram || siteConfig.social.instagram;
-  const facebook = contact?.social.facebook || siteConfig.social.facebook;
+  const email = contact?.email || "";
+  const phoneDisplay = contact?.phoneDisplay || "";
+  const phoneHref = contact?.phoneHref || "";
+  const addressDisplay = contact?.addressDisplay || "";
+  const linkedin = contact?.social.linkedin || "";
+  const instagram = contact?.social.instagram || "";
+  const facebook = contact?.social.facebook || "";
   const extraLinks = contact?.social.extraLinks ?? [];
 
   const hasSocials = Boolean(
@@ -232,27 +232,27 @@ export default function Footer({
             <h2 className="mb-6 font-[family-name:var(--font-playfair)] text-sm font-semibold uppercase tracking-wide text-white/90">
               Let&apos;s Talk
             </h2>
-            <p className="mb-6 text-sm leading-relaxed text-white/50">
-              {addressDisplay}
-              <br />
-              <a
-                href={`mailto:${email}`}
-                className="mt-1 inline-block transition-colors hover:text-white"
-              >
-                {email}
-              </a>
-              {phoneDisplay && (
-                <>
-                  <br />
+            {(addressDisplay || email || phoneDisplay) && (
+              <p className="mb-6 space-y-1 text-sm leading-relaxed text-white/50">
+                {addressDisplay && <span className="block">{addressDisplay}</span>}
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    className="block transition-colors hover:text-white"
+                  >
+                    {email}
+                  </a>
+                )}
+                {phoneDisplay && phoneHref && (
                   <a
                     href={phoneHref}
-                    className="mt-1 inline-block transition-colors hover:text-white"
+                    className="block transition-colors hover:text-white"
                   >
                     {phoneDisplay}
                   </a>
-                </>
-              )}
-            </p>
+                )}
+              </p>
+            )}
             <Link
               href="/contact-us"
               prefetch={false}
@@ -285,10 +285,14 @@ export default function Footer({
             >
               Terms &amp; Conditions
             </Link>
-            <span className="hidden text-white/20 sm:inline" aria-hidden="true">
-              •
-            </span>
-            <p>{addressDisplay}</p>
+            {addressDisplay && (
+              <>
+                <span className="hidden text-white/20 sm:inline" aria-hidden="true">
+                  •
+                </span>
+                <p>{addressDisplay}</p>
+              </>
+            )}
           </div>
         </div>
       </div>

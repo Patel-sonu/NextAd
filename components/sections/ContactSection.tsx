@@ -24,7 +24,6 @@ import {
   DEFAULT_CONTACT_FORM_SETTINGS,
   type ContactFormSettings,
 } from "@/data/contactForm";
-import { siteConfig } from "@/src/lib/siteConfig";
 import type { PublicContactDetails } from "@/src/lib/inquiries";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
@@ -175,17 +174,17 @@ export default function ContactSection({
     DEFAULT_CONTACT_FORM_SETTINGS,
   );
   const [fetchedContact, setFetchedContact] = useState<PublicContactDetails>({
-    email: siteConfig.email,
-    phoneDisplay: siteConfig.phoneDisplay,
-    phoneHref: siteConfig.phoneHref,
-    whatsappNumber: siteConfig.whatsappNumber,
-    addressDisplay: siteConfig.address.display,
-    mapsUrl: siteConfig.address.mapsUrl,
-    openingHours: siteConfig.openingHours,
+    email: "",
+    phoneDisplay: "",
+    phoneHref: "",
+    whatsappNumber: "",
+    addressDisplay: "",
+    mapsUrl: "",
+    openingHours: "",
     social: {
-      linkedin: siteConfig.social.linkedin,
-      instagram: siteConfig.social.instagram,
-      facebook: siteConfig.social.facebook,
+      linkedin: "",
+      instagram: "",
+      facebook: "",
       extraLinks: [],
     },
   });
@@ -729,7 +728,7 @@ export default function ContactSection({
                           name="name"
                           type="text"
                           required
-                          placeholder="e.g. Rahul Sharma"
+                          placeholder="Enter your full name"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>
@@ -746,7 +745,7 @@ export default function ContactSection({
                           name="phone"
                           type="tel"
                           required
-                          placeholder="+91 98765 00000"
+                          placeholder="+91 00000 00000"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>
@@ -781,7 +780,7 @@ export default function ContactSection({
                           name="name"
                           type="text"
                           required
-                          placeholder="e.g. Rahul Sharma"
+                          placeholder="Enter your full name"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>
@@ -794,7 +793,7 @@ export default function ContactSection({
                           name="email"
                           type="email"
                           required
-                          placeholder="name@business.com"
+                          placeholder="you@example.com"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>
@@ -810,7 +809,7 @@ export default function ContactSection({
                           name="phone"
                           type="tel"
                           required
-                          placeholder="+91 98765 00000"
+                          placeholder="+91 00000 00000"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>
@@ -822,7 +821,7 @@ export default function ContactSection({
                         <input
                           name="company"
                           type="text"
-                          placeholder="https://yourwebsite.com"
+                          placeholder="https://example.com"
                           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-base text-slate-900 transition-colors focus:border-[#F3292C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F3292C]/20"
                         />
                       </div>

@@ -3,14 +3,12 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import {
   DEFAULT_CONTACT_FORM_SETTINGS,
-  DEFAULT_INQUIRY_WHATSAPP_NUMBER,
   parseContactFormSettings,
   parseContactInquiry,
   type ContactFormSettings,
   type ContactInquiryRecord,
   type SocialLinkItem,
 } from '@/data/contactForm'
-import { siteConfig } from '@/src/lib/siteConfig'
 
 export interface PublicContactDetails {
   email: string
@@ -47,20 +45,17 @@ export const getContactFormSettings = cache(
 export const getPublicContactDetails = cache(
   async (): Promise<PublicContactDetails> => {
     const settings = await getContactFormSettings()
-    const email = settings.contactEmail || siteConfig.email
-    const phoneDisplay = settings.contactPhone || siteConfig.phoneDisplay
+    const email = settings.contactEmail || ''
+    const phoneDisplay = settings.contactPhone || ''
     const phoneDigits = phoneDisplay.replace(/[^\d+]/g, '')
     const phoneHref = phoneDigits ? `tel:${phoneDigits}` : ''
-    const whatsappNumber =
-      settings.whatsappNumber ||
-      siteConfig.whatsappNumber ||
-      DEFAULT_INQUIRY_WHATSAPP_NUMBER
-    const addressDisplay = settings.addressDisplay || siteConfig.address.display
+    const whatsappNumber = (settings.whatsappNumber || '').replace(/\D/g, '')
+    const addressDisplay = settings.addressDisplay || ''
     const mapsUrl =
       settings.mapsUrl ||
-      (settings.addressDisplay
+      (addressDisplay
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressDisplay)}`
-        : siteConfig.address.mapsUrl)
+        : '')
 
     return {
       email,
@@ -69,11 +64,11 @@ export const getPublicContactDetails = cache(
       whatsappNumber,
       addressDisplay,
       mapsUrl,
-      openingHours: settings.openingHours || siteConfig.openingHours,
+      openingHours: settings.openingHours || '',
       social: {
-        linkedin: settings.linkedinUrl || siteConfig.social.linkedin,
-        instagram: settings.instagramUrl || siteConfig.social.instagram,
-        facebook: settings.facebookUrl || siteConfig.social.facebook,
+        linkedin: settings.linkedinUrl || '',
+        instagram: settings.instagramUrl || '',
+        facebook: settings.facebookUrl || '',
         extraLinks: settings.socialLinks.filter((item) => item.label && item.url),
       },
     }

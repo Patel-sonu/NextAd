@@ -8,6 +8,7 @@ import {
 } from '@/data/contactForm'
 import { requireActiveAdminRequest } from '@/src/lib/adminAuth'
 import { getContactFormSettings } from '@/src/lib/inquiries'
+import { revalidateContactFormRoutes } from '@/src/lib/revalidate'
 
 export const dynamic = 'force-dynamic'
 
@@ -233,6 +234,8 @@ export async function PATCH(request: Request) {
     },
     overrideAccess: true,
   })
+
+  revalidateContactFormRoutes()
 
   return Response.json({
     settings: parseContactFormSettings(updated as unknown as Record<string, unknown>),

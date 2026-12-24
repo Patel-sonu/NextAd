@@ -100,19 +100,18 @@ export function buildPageMetadata({
   };
 }
 
-export function getOrganizationJsonLd(): Record<string, unknown> {
-  const address: Record<string, string> = {
-    "@type": "PostalAddress",
-    addressLocality: siteConfig.address.locality,
-    addressRegion: siteConfig.address.region,
-    addressCountry: siteConfig.address.country,
-  };
-  if (siteConfig.address.street) {
-    address.streetAddress = siteConfig.address.street;
-  }
-  if (siteConfig.address.postalCode) {
-    address.postalCode = siteConfig.address.postalCode;
-  }
+export function getOrganizationJsonLd(override?: {
+  email?: string;
+  phoneDisplay?: string;
+  addressDisplay?: string;
+  openingHours?: string;
+  sameAs?: string[];
+}): Record<string, unknown> {
+  const email = (override?.email || "").trim();
+  const telephone = (override?.phoneDisplay || "").trim();
+  const addressDisplay = (override?.addressDisplay || "").trim();
+  const openingHours = (override?.openingHours || "").trim();
+  const sameAs = (override?.sameAs ?? []).filter(Boolean);
 
   return {
     "@context": "https://schema.org",
@@ -125,15 +124,19 @@ export function getOrganizationJsonLd(): Record<string, unknown> {
     image: `${SITE_URL}${BRAND_OG_IMAGE}`,
     description:
       "NextAd is a growth-focused digital marketing and creative agency in Indore helping businesses attract attention, earn trust, and convert through SEO, Google Ads, Meta Ads, and performance marketing.",
-    email: siteConfig.email,
-    // TODO: Set NEXT_PUBLIC_CONTACT_PHONE in .env so telephone is populated dynamically.
-    telephone: siteConfig.phoneDisplay || "TODO: +91-XXXXXXXXXX",
-    address,
+    ...(email ? { email } : {}),
+    ...(telephone ? { telephone } : {}),
+    ...(addressDisplay
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: addressDisplay,
+          },
+        }
+      : {}),
     areaServed: ["Indore", "Madhya Pradesh", "India"],
-    // TODO: Set NEXT_PUBLIC_OPENING_HOURS if you want business hours emitted in Schema.org.
-    ...(siteConfig.openingHours ? { openingHours: siteConfig.openingHours } : {}),
-    // TODO: Set NEXT_PUBLIC_LINKEDIN_URL / INSTAGRAM_URL / FACEBOOK_URL to populate sameAs.
-    ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),
+    ...(openingHours ? { openingHours } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 

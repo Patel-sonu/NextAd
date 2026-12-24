@@ -116,7 +116,7 @@ export const DEFAULT_SERVICE_OPTIONS: ContactDropdownOption[] = [
   },
 ]
 
-export const DEFAULT_INQUIRY_WHATSAPP_NUMBER = '918922945148'
+export const DEFAULT_INQUIRY_WHATSAPP_NUMBER = ''
 
 export const DEFAULT_CONTACT_FORM_SETTINGS: ContactFormSettings = {
   serviceFieldLabel: 'Primary Service Needed',
@@ -207,60 +207,58 @@ export function parseContactFormSettings(
 
   const customFields: ContactCustomField[] = Array.isArray(raw.customFields)
     ? raw.customFields
-        .map((item, idx) => {
-          if (typeof item !== 'object' || item === null) return null
-          const row = item as Record<string, unknown>
-          const label = asString(row.label).trim()
-          const name = makeFieldKey(asString(row.name) || label)
-          if (!label || !name) return null
-          const rawType = asString(row.type) as ContactCustomFieldType
-          const type: ContactCustomFieldType = allowedTypes.has(rawType)
-            ? rawType
-            : 'text'
-          const options = Array.isArray(row.options)
-            ? row.options
-                .filter((opt): opt is string => typeof opt === 'string')
-                .map((opt) => opt.trim())
-                .filter(Boolean)
-            : []
-          return {
-            id: asString(row.id).trim() || `field-${idx + 1}`,
-            name,
-            label,
-            type,
-            placeholder: asString(row.placeholder),
-            required: row.required === true,
-            options,
-            active: row.active !== false,
-          }
-        })
-        .filter((item): item is ContactCustomField => Boolean(item))
+      .map((item, idx) => {
+        if (typeof item !== 'object' || item === null) return null
+        const row = item as Record<string, unknown>
+        const label = asString(row.label).trim()
+        const name = makeFieldKey(asString(row.name) || label)
+        if (!label || !name) return null
+        const rawType = asString(row.type) as ContactCustomFieldType
+        const type: ContactCustomFieldType = allowedTypes.has(rawType)
+          ? rawType
+          : 'text'
+        const options = Array.isArray(row.options)
+          ? row.options
+            .filter((opt): opt is string => typeof opt === 'string')
+            .map((opt) => opt.trim())
+            .filter(Boolean)
+          : []
+        return {
+          id: asString(row.id).trim() || `field-${idx + 1}`,
+          name,
+          label,
+          type,
+          placeholder: asString(row.placeholder),
+          required: row.required === true,
+          options,
+          active: row.active !== false,
+        }
+      })
+      .filter((item): item is ContactCustomField => Boolean(item))
     : []
 
   const socialLinks: SocialLinkItem[] = Array.isArray(raw.socialLinks)
     ? raw.socialLinks
-        .map((item, idx) => {
-          if (typeof item !== 'object' || item === null) return null
-          const row = item as Record<string, unknown>
-          const label = asString(row.label).trim()
-          const url = sanitizeSocialUrl(row.url)
-          if (!label || !url) return null
-          return {
-            id: asString(row.id).trim() || `social-${idx + 1}`,
-            label,
-            url,
-          }
-        })
-        .filter((item): item is SocialLinkItem => Boolean(item))
+      .map((item, idx) => {
+        if (typeof item !== 'object' || item === null) return null
+        const row = item as Record<string, unknown>
+        const label = asString(row.label).trim()
+        const url = sanitizeSocialUrl(row.url)
+        if (!label || !url) return null
+        return {
+          id: asString(row.id).trim() || `social-${idx + 1}`,
+          label,
+          url,
+        }
+      })
+      .filter((item): item is SocialLinkItem => Boolean(item))
     : []
 
   return {
     serviceFieldLabel,
     serviceOptions,
     customFields,
-    whatsappNumber:
-      asString(raw.whatsappNumber).replace(/\D/g, '') ||
-      DEFAULT_INQUIRY_WHATSAPP_NUMBER,
+    whatsappNumber: asString(raw.whatsappNumber).replace(/\D/g, ''),
     founderWhatsappNumber: asString(raw.founderWhatsappNumber).replace(/\D/g, ''),
     contactPhone: asString(raw.contactPhone).trim(),
     contactEmail: asString(raw.contactEmail).trim(),
@@ -280,23 +278,23 @@ export function parseContactInquiry(
   const rawStatus = asString(doc.status)
   const status: ContactInquiryStatus =
     rawStatus === 'contacted' ||
-    rawStatus === 'resolved' ||
-    rawStatus === 'archived'
+      rawStatus === 'resolved' ||
+      rawStatus === 'archived'
       ? rawStatus
       : 'new'
 
   const extraFields: ContactInquiryExtraField[] = Array.isArray(doc.extraFields)
     ? doc.extraFields
-        .map((item) => {
-          if (typeof item !== 'object' || item === null) return null
-          const row = item as Record<string, unknown>
-          const label = asString(row.label).trim()
-          const name = asString(row.name).trim() || label
-          const value = asString(row.value).trim()
-          if (!label && !value) return null
-          return { name, label: label || name, value }
-        })
-        .filter((item): item is ContactInquiryExtraField => Boolean(item))
+      .map((item) => {
+        if (typeof item !== 'object' || item === null) return null
+        const row = item as Record<string, unknown>
+        const label = asString(row.label).trim()
+        const name = asString(row.name).trim() || label
+        const value = asString(row.value).trim()
+        if (!label && !value) return null
+        return { name, label: label || name, value }
+      })
+      .filter((item): item is ContactInquiryExtraField => Boolean(item))
     : []
 
   return {

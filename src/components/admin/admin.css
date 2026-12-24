@@ -1674,3 +1674,13 @@
     width: 100%;
   }
 }
+
+/* Make empty placeholders clearly distinguishable from saved values */
+.na-admin-field input::placeholder,
+.na-admin-field textarea::placeholder,
+.na-admin-form input::placeholder,
+.na-admin-form textarea::placeholder {
+  color: #94a3b8;
+  opacity: 0.78;
+  font-weight: 400;
+}

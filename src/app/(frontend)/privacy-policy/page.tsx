@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import config from "@payload-config";
 import { ChevronRight } from "lucide-react";
-import { getPayload } from "payload";
 import JsonLd from "@/components/ui/JsonLd";
-import {
-  getPublicContactDetails,
-  type PublicContactDetails,
-} from "@/src/lib/inquiries";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import { getPrivacyPolicy } from "@/src/lib/privacyPolicy";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
   getBreadcrumbJsonLd,
 } from "@/src/lib/seo";
-
-const DEFAULT_ADDRESS =
-  "A108, Singapore Nest, Kalod Hala, Indore, Madhya Pradesh 452010";
 
 export const revalidate = 300;
 
@@ -28,45 +20,10 @@ export const metadata: Metadata = buildPageMetadata({
   keywords: [...DEFAULT_SEO_KEYWORDS, "NextAd privacy policy"],
 });
 
-async function getSiteContactForPrivacy(): Promise<PublicContactDetails> {
-  const fallback = await getPublicContactDetails();
-
-  try {
-    const payload = await getPayload({ config });
-    const contact = (await payload.findGlobal({
-      slug: "contact-info",
-    })) as {
-      email?: string | null;
-      phone?: string | null;
-      address?: string | null;
-    } | null;
-
-    const email = contact?.email?.trim() || fallback.email || "hello@nextad.in";
-    const phoneDisplay = contact?.phone?.trim() || fallback.phoneDisplay;
-    const phoneDigits = phoneDisplay.replace(/[^\d+]/g, "");
-    const phoneHref = phoneDigits ? `tel:${phoneDigits}` : "";
-    const addressDisplay =
-      contact?.address?.trim() || DEFAULT_ADDRESS || fallback.addressDisplay;
-
-    return {
-      ...fallback,
-      email,
-      phoneDisplay,
-      phoneHref,
-      addressDisplay,
-    };
-  } catch {
-    return {
-      ...fallback,
-      addressDisplay: DEFAULT_ADDRESS || fallback.addressDisplay,
-    };
-  }
-}
-
 export default async function PrivacyPolicyPage() {
   const [policy, contact] = await Promise.all([
     getPrivacyPolicy(),
-    getSiteContactForPrivacy(),
+    getPublicContactDetails(),
   ]);
 
   const breadcrumbJsonLd = getBreadcrumbJsonLd([

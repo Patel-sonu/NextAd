@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import config from "@payload-config";
 import { ChevronRight } from "lucide-react";
-import { getPayload } from "payload";
 import JsonLd from "@/components/ui/JsonLd";
-import {
-  getPublicContactDetails,
-  type PublicContactDetails,
-} from "@/src/lib/inquiries";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
   getBreadcrumbJsonLd,
 } from "@/src/lib/seo";
 
-const DEFAULT_ADDRESS =
-  "A108, Singapore Nest, Kalod Hala, Indore, Madhya Pradesh 452010";
 const LAST_UPDATED = "December 23, 2026";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -216,43 +209,8 @@ const TERMS_CLAUSES: TermsClause[] = [
   },
 ];
 
-async function getSiteContactForTerms(): Promise<PublicContactDetails> {
-  const fallback = await getPublicContactDetails();
-
-  try {
-    const payload = await getPayload({ config });
-    const contact = (await payload.findGlobal({
-      slug: "contact-info",
-    })) as {
-      email?: string | null;
-      phone?: string | null;
-      address?: string | null;
-    } | null;
-
-    const email = contact?.email?.trim() || fallback.email || "hello@nextad.in";
-    const phoneDisplay = contact?.phone?.trim() || fallback.phoneDisplay;
-    const phoneDigits = phoneDisplay.replace(/[^\d+]/g, "");
-    const phoneHref = phoneDigits ? `tel:${phoneDigits}` : "";
-    const addressDisplay =
-      contact?.address?.trim() || DEFAULT_ADDRESS || fallback.addressDisplay;
-
-    return {
-      ...fallback,
-      email,
-      phoneDisplay,
-      phoneHref,
-      addressDisplay,
-    };
-  } catch {
-    return {
-      ...fallback,
-      addressDisplay: DEFAULT_ADDRESS || fallback.addressDisplay,
-    };
-  }
-}
-
 export default async function TermsAndConditionsPage() {
-  const contact = await getSiteContactForTerms();
+  const contact = await getPublicContactDetails();
   const breadcrumbJsonLd = getBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Terms & Conditions", path: "/terms-and-conditions" },

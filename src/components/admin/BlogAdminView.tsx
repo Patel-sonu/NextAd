@@ -2023,7 +2023,7 @@ export default function BlogAdminView({
             <label className="na-admin-field">
               <span>Author display name</span>
               <input
-                placeholder="NextAd Team"
+                placeholder="Enter author name"
                 value={draft.author}
                 onChange={(event) => update('author', event.target.value)}
               />

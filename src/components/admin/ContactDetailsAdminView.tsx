@@ -198,7 +198,7 @@ export default function ContactDetailsAdminView({
                 <Phone size={16} aria-hidden="true" /> Phone &amp; WhatsApp Numbers
               </h2>
               <p>
-                Keep website/inquiry phone and founder WhatsApp separate. For WhatsApp, include country code without spaces or &ldquo;+&rdquo; (e.g. 918922945148).
+                Keep website/inquiry phone and founder WhatsApp separate. For WhatsApp, include country code without spaces or &ldquo;+&rdquo; (e.g. 910000000000).
               </p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function ContactDetailsAdminView({
               <span>Website Call Phone Number</span>
               <input
                 type="tel"
-                placeholder="+91 89229 45148"
+                placeholder="e.g. +91 00000 00000"
                 value={settings.contactPhone}
                 onChange={(e) => update('contactPhone', e.target.value)}
               />
@@ -220,7 +220,7 @@ export default function ContactDetailsAdminView({
               <input
                 type="tel"
                 inputMode="numeric"
-                placeholder="918922945148"
+                placeholder="e.g. 910000000000"
                 value={settings.whatsappNumber}
                 onChange={(e) => update('whatsappNumber', e.target.value)}
               />
@@ -232,7 +232,7 @@ export default function ContactDetailsAdminView({
               <input
                 type="tel"
                 inputMode="numeric"
-                placeholder="919876500000"
+                placeholder="e.g. 910000000000"
                 value={settings.founderWhatsappNumber}
                 onChange={(e) => update('founderWhatsappNumber', e.target.value)}
               />
@@ -263,7 +263,7 @@ export default function ContactDetailsAdminView({
               <span>Contact Email Address</span>
               <input
                 type="email"
-                placeholder="hello@nextad.in"
+                placeholder="Enter contact email address"
                 value={settings.contactEmail}
                 onChange={(e) => update('contactEmail', e.target.value)}
               />
@@ -273,7 +273,7 @@ export default function ContactDetailsAdminView({
             <label className="na-admin-field">
               <span>Opening Hours (optional)</span>
               <input
-                placeholder="Mon–Sat: 10:00 AM – 7:00 PM"
+                placeholder="e.g. Working days & hours"
                 value={settings.openingHours}
                 onChange={(e) => update('openingHours', e.target.value)}
               />
@@ -283,7 +283,7 @@ export default function ContactDetailsAdminView({
             <label className="na-admin-field na-admin-field-wide">
               <span>Office Address</span>
               <input
-                placeholder="Vijay Nagar, Indore, Madhya Pradesh, India"
+                placeholder="Enter full office address"
                 value={settings.addressDisplay}
                 onChange={(e) => update('addressDisplay', e.target.value)}
               />
@@ -297,7 +297,7 @@ export default function ContactDetailsAdminView({
               </span>
               <input
                 type="url"
-                placeholder="https://maps.google.com/?q=..."
+                placeholder="Paste Google Maps link (optional)"
                 value={settings.mapsUrl}
                 onChange={(e) => update('mapsUrl', e.target.value)}
               />
@@ -389,7 +389,7 @@ export default function ContactDetailsAdminView({
                     <span>Profile Link (URL)</span>
                     <input
                       type="url"
-                      placeholder="https://youtube.com/@nextad"
+                      placeholder="https://example.com/@channel"
                       value={item.url}
                       onChange={(e) => updateSocialLink(item.id, 'url', e.target.value)}
                     />

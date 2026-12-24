@@ -454,13 +454,13 @@ export default function InquiriesAdminView({
       customFields: formConfig.customFields.map((field) =>
         field.id === id
           ? {
-              ...field,
-              label,
-              type: editFieldDraft.type,
-              placeholder: editFieldDraft.placeholder.trim(),
-              required: editFieldDraft.required,
-              options,
-            }
+            ...field,
+            label,
+            type: editFieldDraft.type,
+            placeholder: editFieldDraft.placeholder.trim(),
+            required: editFieldDraft.required,
+            options,
+          }
           : field,
       ),
     }
@@ -780,7 +780,7 @@ export default function InquiriesAdminView({
               <div>
                 <h2>WhatsApp Numbers</h2>
                 <p>
-                  Set separate WhatsApp numbers for website inquiries and the founder — no .env edit needed. Include country code (e.g. 919876543210).
+                  Set separate WhatsApp numbers for website inquiries and the founder — no .env edit needed. Include country code (e.g. 910000000000).
                 </p>
               </div>
               <button
@@ -806,7 +806,7 @@ export default function InquiriesAdminView({
                 <input
                   type="tel"
                   inputMode="numeric"
-                  placeholder="918922945148"
+                  placeholder="e.g. 910000000000"
                   value={formConfig.whatsappNumber}
                   onChange={(e) =>
                     setFormConfig((prev) => ({
@@ -823,7 +823,7 @@ export default function InquiriesAdminView({
                 <input
                   type="tel"
                   inputMode="numeric"
-                  placeholder="919876500000 (can be different)"
+                  placeholder="e.g. 910000000000 (optional)"
                   value={formConfig.founderWhatsappNumber}
                   onChange={(e) =>
                     setFormConfig((prev) => ({
@@ -873,7 +873,7 @@ export default function InquiriesAdminView({
                     serviceFieldLabel: e.target.value,
                   }))
                 }
-                placeholder="Primary Service Needed"
+                placeholder="Enter dropdown label"
               />
             </label>
 

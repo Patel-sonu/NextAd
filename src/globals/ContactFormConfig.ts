@@ -41,7 +41,7 @@ export const ContactFormConfig: GlobalConfig = {
     {
       name: 'whatsappNumber',
       type: 'text',
-      defaultValue: '918922945148',
+      defaultValue: '',
     },
     {
       name: 'founderWhatsappNumber',

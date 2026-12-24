@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import type { FaqCategory, FaqItem } from "@/data/faq";
 import { sanitizeHref } from "@/src/lib/url";
-import { siteConfig } from "@/src/lib/siteConfig";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -22,13 +21,13 @@ type FilterCategory = "All" | FaqCategory;
 export default function FaqExplorer({
   items,
   categories,
-  whatsappNumber = siteConfig.whatsappNumber,
+  whatsappNumber = "",
 }: {
   items: FaqItem[];
   categories: FaqCategory[];
   whatsappNumber?: string;
 }) {
-  const activeWhatsapp = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
+  const activeWhatsapp = (whatsappNumber || "").replace(/\D/g, "");
   const reduceMotion = !!useReducedMotion();
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("All");

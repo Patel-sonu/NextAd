@@ -380,7 +380,7 @@ export default function UsersAdminView({
               <label className="na-admin-field">
                 <span>Full name</span>
                 <input
-                  placeholder="e.g. Aarav Sharma"
+                  placeholder="Enter full name"
                   value={draft.name}
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, name: e.target.value }))
@@ -393,7 +393,7 @@ export default function UsersAdminView({
                 <input
                   type="email"
                   required
-                  placeholder="user@nextad.in"
+                  placeholder="name@example.com"
                   value={draft.email}
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, email: e.target.value }))

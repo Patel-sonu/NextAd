@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
-import { siteConfig } from "@/src/lib/siteConfig";
 
 export default function WhatsAppFloat({
-  whatsappNumber = siteConfig.whatsappNumber,
+  whatsappNumber = "",
 }: {
   whatsappNumber?: string;
 }) {
-  const digits = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
+  const digits = (whatsappNumber || "").replace(/\D/g, "");
   if (!digits) {
     return null;
   }

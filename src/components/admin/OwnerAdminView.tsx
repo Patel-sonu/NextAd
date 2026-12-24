@@ -446,7 +446,7 @@ export default function OwnerAdminView({
               <span>Founder phone number (optional)</span>
               <input
                 type="tel"
-                placeholder="+91 98765 00000"
+                placeholder="e.g. +91 00000 00000"
                 value={profile.phone ?? ''}
                 onChange={(e) => update('phone', e.target.value)}
               />
@@ -457,7 +457,7 @@ export default function OwnerAdminView({
               <input
                 type="tel"
                 inputMode="numeric"
-                placeholder="919876500000"
+                placeholder="e.g. 910000000000"
                 value={profile.whatsappNumber ?? ''}
                 onChange={(e) => update('whatsappNumber', e.target.value)}
               />
@@ -467,7 +467,7 @@ export default function OwnerAdminView({
               <span>Founder email (optional)</span>
               <input
                 type="email"
-                placeholder="founder@nextad.in"
+                placeholder="name@example.com"
                 value={profile.email ?? ''}
                 onChange={(e) => update('email', e.target.value)}
               />

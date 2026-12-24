@@ -8,7 +8,6 @@ import { getServiceIcon } from "@/components/ui/ServiceIcon";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import type { FrontendServiceItem, ServiceIconKey } from "@/data/cmsService";
 import { services as defaultServices } from "@/data/services";
-import { siteConfig } from "@/src/lib/siteConfig";
 
 const DEFAULT_ICON_KEYS: Record<string, ServiceIconKey> = {
   seo: "search",
@@ -44,14 +43,14 @@ const links = [
 ];
 
 export default function Header({
-  whatsappNumber = siteConfig.whatsappNumber,
+  whatsappNumber = "",
   services,
 }: {
   whatsappNumber?: string;
   services?: FrontendServiceItem[];
 }) {
   const navServices = services ?? fallbackNavServices;
-  const activeWhatsapp = (whatsappNumber || siteConfig.whatsappNumber).replace(/\D/g, "");
+  const activeWhatsapp = (whatsappNumber || "").replace(/\D/g, "");
   const whatsappHref = activeWhatsapp
     ? `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
         "Hi NextAd, I would like to discuss a growth plan.",

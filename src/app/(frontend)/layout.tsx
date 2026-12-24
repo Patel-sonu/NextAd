@@ -8,6 +8,7 @@ import {
   getOrganizationJsonLd,
   SITE_URL,
 } from "@/src/lib/seo";
+import { getPublicContactDetails } from "@/src/lib/inquiries";
 import { getSiteBranding } from "@/src/lib/siteBranding";
 import "./globals.css";
 
@@ -96,10 +97,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const orgJsonLd = getOrganizationJsonLd();
+  const contact = await getPublicContactDetails();
+  const sameAs = [
+    contact.social.linkedin,
+    contact.social.instagram,
+    contact.social.facebook,
+    ...contact.social.extraLinks.map((item) => item.url),
+  ].filter(Boolean);
+  const orgJsonLd = getOrganizationJsonLd({
+    email: contact.email,
+    phoneDisplay: contact.phoneDisplay,
+    addressDisplay: contact.addressDisplay,
+    openingHours: contact.openingHours,
+    sameAs,
+  });
 
   return (
     <html lang="en-IN">
