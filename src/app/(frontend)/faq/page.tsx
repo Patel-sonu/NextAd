@@ -5,23 +5,35 @@ import FaqExplorer from "@/components/sections/FaqExplorer";
 import JsonLd from "@/components/ui/JsonLd";
 import { getActiveFaqCategories, getFaqItems } from "@/src/lib/faq";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
+import { resolvePageSeo } from "@/data/pageSeo";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
   getBreadcrumbJsonLd,
 } from "@/src/lib/seo";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Digital Marketing FAQs — Indore",
-  description:
-    "Clear answers about NextAd SEO, Google Ads, Meta Ads, lead generation, creative content, and honest reporting in Indore. Read FAQs or book a call.",
-  path: "/faq",
-  keywords: [
-    ...DEFAULT_SEO_KEYWORDS,
-    "digital marketing FAQ",
-    "SEO agency FAQ Indore",
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const seoOverride = await getPageSeo("/faq");
+  const resolved = resolvePageSeo(seoOverride, {
+    path: "/faq",
+    title: "Digital Marketing FAQs — Indore",
+    description:
+      "Clear answers about NextAd SEO, Google Ads, Meta Ads, lead generation, creative content, and honest reporting in Indore. Read FAQs or book a call.",
+  });
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
+    keywords: [
+      ...DEFAULT_SEO_KEYWORDS,
+      "digital marketing FAQ",
+      "SEO agency FAQ Indore",
+    ],
+  });
+}
 
 export const revalidate = 300;
 

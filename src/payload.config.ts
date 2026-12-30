@@ -11,11 +11,13 @@ import { Media } from './collections/Media'
 import { Portfolio } from './collections/Portfolio'
 import { Services } from './collections/Services'
 import { Users } from './collections/Users'
+import { AboutUs } from './globals/AboutUs'
 import { ContactFormConfig } from './globals/ContactFormConfig'
 import { ContactInfo } from './globals/ContactInfo'
 import { FaqContent } from './globals/FaqContent'
 import { HeroSection } from './globals/HeroSection'
 import { OwnerProfile } from './globals/OwnerProfile'
+import { PageSeo } from './globals/PageSeo'
 import { PrivacyPolicy } from './globals/PrivacyPolicy'
 import { SiteBranding } from './globals/SiteBranding'
 import { SiteState } from './globals/SiteState'
@@ -60,6 +62,16 @@ export default buildConfig({
         heroSection: {
           Component: '/src/components/admin/HeroEditFormView',
           path: '/hero-section',
+          exact: true,
+        },
+        aboutUs: {
+          Component: '/src/components/admin/AboutUsAdminViewServer',
+          path: '/about-us',
+          exact: true,
+        },
+        seo: {
+          Component: '/src/components/admin/SeoAdminViewServer',
+          path: '/seo',
           exact: true,
         },
         services: {
@@ -121,6 +133,8 @@ export default buildConfig({
   collections: [Users, Media, Services, BlogPosts, BlogCategories, Portfolio, ContactInquiries],
   globals: [
     HeroSection,
+    AboutUs,
+    PageSeo,
     SiteState,
     OwnerProfile,
     ContactFormConfig,

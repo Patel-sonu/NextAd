@@ -47,6 +47,7 @@ function isProtectedApiRequest(pathname: string, method: string): boolean {
   if (method === 'GET') {
     if (
       pathname === '/api/hero-section' ||
+      pathname === '/api/about-us' ||
       pathname === '/api/owner-profile' ||
       pathname === '/api/contact-form' ||
       pathname === '/api/favicon' ||

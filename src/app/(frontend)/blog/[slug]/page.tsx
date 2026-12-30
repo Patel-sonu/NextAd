@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CMSBlogPostPage from "@/components/sections/CMSBlogPostPage";
 import JsonLd from "@/components/ui/JsonLd";
+import { resolvePageSeo } from "@/data/pageSeo";
 import {
   getActiveBlogCategoryGroups,
   getPublishedBlogPostBySlug,
   getPublishedBlogPosts,
 } from "@/src/lib/blogPosts";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import {
   BRAND_NAME,
   BRAND_OG_IMAGE,
@@ -37,26 +39,38 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPublishedBlogPostBySlug(slug);
+  const [post, seoOverride] = await Promise.all([
+    getPublishedBlogPostBySlug(slug),
+    getPageSeo(`/blog/${slug}`),
+  ]);
   if (!post) return { title: "Post Not Found" };
 
-  const rawTitle = post.metaTitle || post.title;
-  const cleanTitle = stripBrandSuffix(rawTitle);
-  const fullSocialTitle = `${cleanTitle} | ${BRAND_NAME}`;
-  const metaDescription = post.metaDescription || post.excerpt;
+  const resolved = resolvePageSeo(seoOverride, {
+    path: `/blog/${post.slug}`,
+    title: post.metaTitle || post.title,
+    description: post.metaDescription || post.excerpt,
+  });
+  const cleanTitle = resolved.hasCustomTitle
+    ? resolved.title
+    : stripBrandSuffix(resolved.title);
+  const fullSocialTitle = cleanTitle.includes(BRAND_NAME)
+    ? cleanTitle
+    : `${cleanTitle} | ${BRAND_NAME}`;
+  const metaDescription = resolved.description;
   const keywords = parseSeoKeywords(post.seoKeywords, [
     post.category,
     post.subcategory,
     post.categoryGroup,
     ...DEFAULT_SEO_KEYWORDS,
   ]);
-  const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  const canonicalUrl =
+    resolved.slug === "/" ? SITE_URL : `${SITE_URL}${resolved.slug}`;
   const ogImage = post.image
     ? toAbsoluteUrl(post.image)
     : `${SITE_URL}${BRAND_OG_IMAGE}`;
 
   return {
-    title: cleanTitle,
+    title: resolved.hasCustomTitle ? { absolute: cleanTitle } : cleanTitle,
     description: metaDescription,
     keywords,
     authors: [

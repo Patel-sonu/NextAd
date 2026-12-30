@@ -4,6 +4,8 @@ import { default as default_e99d225bee40dab3c10475fe4d1b5242 } from '@/src/compo
 import { default as default_b4818b32741b2b76bbbf791a9048d308 } from '@/src/components/admin/CustomAdminLayout'
 import { default as default_dab21119fb1381c3d66d6020dc0d2737 } from '@/src/components/admin/HeroEditForm'
 import { default as default_heroEditFormView } from '@/src/components/admin/HeroEditFormView'
+import { default as default_aboutUsAdminViewServer } from '@/src/components/admin/AboutUsAdminViewServer'
+import { default as default_seoAdminViewServer } from '@/src/components/admin/SeoAdminViewServer'
 import { default as default_serviceAdminViewServer } from '@/src/components/admin/ServiceAdminViewServer'
 import { default as default_blogAdminViewServer } from '@/src/components/admin/BlogAdminViewServer'
 import { default as default_portfolioAdminViewServer } from '@/src/components/admin/PortfolioAdminViewServer'
@@ -25,6 +27,8 @@ export const importMap = {
   "/src/components/admin/CustomAdminLayout#default": default_b4818b32741b2b76bbbf791a9048d308,
   "/src/components/admin/HeroEditForm#default": default_dab21119fb1381c3d66d6020dc0d2737,
   "/src/components/admin/HeroEditFormView#default": default_heroEditFormView,
+  "/src/components/admin/AboutUsAdminViewServer#default": default_aboutUsAdminViewServer,
+  "/src/components/admin/SeoAdminViewServer#default": default_seoAdminViewServer,
   "/src/components/admin/ServiceAdminViewServer#default": default_serviceAdminViewServer,
   "/src/components/admin/BlogAdminViewServer#default": default_blogAdminViewServer,
   "/src/components/admin/PortfolioAdminViewServer#default": default_portfolioAdminViewServer,

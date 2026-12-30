@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import CMSServicePage from '@/components/sections/CMSServicePage'
 import JsonLd from '@/components/ui/JsonLd'
+import { resolvePageSeo } from '@/data/pageSeo'
+import { getPageSeo } from '@/src/lib/pageSeo'
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -41,13 +43,23 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const service = await getPublishedServiceBySlug(slug)
+  const [service, seoOverride] = await Promise.all([
+    getPublishedServiceBySlug(slug),
+    getPageSeo(`/services/${slug}`),
+  ])
   if (!service) return { title: 'Service Not Found' }
 
-  return buildPageMetadata({
+  const resolved = resolvePageSeo(seoOverride, {
+    path: `/services/${service.slug}`,
     title: service.title,
     description: service.description || service.intro || service.focus,
-    path: `/services/${service.slug}`,
+  })
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
     keywords: [
       service.title,
       service.category,

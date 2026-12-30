@@ -52,6 +52,12 @@ export function revalidateHeroRoutes() {
   safeRevalidatePath("/");
 }
 
+export function revalidateAboutUsRoutes() {
+  safeRevalidateTag("about-us");
+  safeRevalidatePath("/about-us");
+  safeRevalidatePath("/sitemap.xml");
+}
+
 export function revalidateOwnerRoutes() {
   safeRevalidateTag("owner");
   safeRevalidatePath("/");
@@ -94,4 +100,30 @@ export function revalidatePrivacyRoutes() {
   safeRevalidateTag("privacy-policy");
   safeRevalidatePath("/privacy-policy");
   safeRevalidatePath("/sitemap.xml");
+}
+
+export function revalidatePageSeoRoutes(paths?: string[]) {
+  safeRevalidateTag("page-seo");
+  const defaults = [
+    "/",
+    "/about-us",
+    "/services",
+    "/blog",
+    "/portfolio",
+    "/contact-us",
+    "/faq",
+    "/privacy-policy",
+    "/terms-and-conditions",
+    "/services/seo-services-indore",
+    "/services/google-ads-agency-indore",
+    "/services/meta-ads-agency-indore",
+    "/services/social-media-marketing-indore",
+    "/services/performance-marketing",
+    "/services/lead-generation-services",
+    "/sitemap.xml",
+  ];
+  const allPaths = new Set([...defaults, ...(paths ?? [])]);
+  for (const path of allPaths) {
+    safeRevalidatePath(path);
+  }
 }

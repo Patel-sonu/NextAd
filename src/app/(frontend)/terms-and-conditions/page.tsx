@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import JsonLd from "@/components/ui/JsonLd";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
+import { resolvePageSeo } from "@/data/pageSeo";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -11,13 +13,23 @@ import {
 
 const LAST_UPDATED = "December 23, 2026";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Terms & Conditions",
-  description:
-    "Terms & Conditions governing use of the NextAd website, enquiry forms, and digital marketing services.",
-  path: "/terms-and-conditions",
-  keywords: [...DEFAULT_SEO_KEYWORDS, "NextAd terms and conditions"],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const seoOverride = await getPageSeo("/terms-and-conditions");
+  const resolved = resolvePageSeo(seoOverride, {
+    path: "/terms-and-conditions",
+    title: "Terms & Conditions",
+    description:
+      "Terms & Conditions governing use of the NextAd website, enquiry forms, and digital marketing services.",
+  });
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
+    keywords: [...DEFAULT_SEO_KEYWORDS, "NextAd terms and conditions"],
+  });
+}
 
 interface TermsClause {
   id: string;

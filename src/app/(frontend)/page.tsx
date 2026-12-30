@@ -6,7 +6,9 @@ import Services from "@/components/sections/Services";
 import { getPublishedBlogPosts } from "@/src/lib/blogPosts";
 import { getHeroSectionContent } from "@/src/lib/heroSection";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
+import { resolvePageSeo } from "@/data/pageSeo";
 import { getOwnerProfile } from "@/src/lib/ownerProfile";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import { buildPageMetadata, DEFAULT_SEO_KEYWORDS } from "@/src/lib/seo";
 import { getPublishedFrontendServices } from "@/src/lib/services";
 import { getSiteBranding } from "@/src/lib/siteBranding";
@@ -24,13 +26,21 @@ const ContactSection = dynamic(
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const branding = await getSiteBranding();
-
-  return buildPageMetadata({
+  const [branding, seoOverride] = await Promise.all([
+    getSiteBranding(),
+    getPageSeo("/"),
+  ]);
+  const resolved = resolvePageSeo(seoOverride, {
+    path: "/",
     title: branding.tabTitle,
     description:
       "Digital marketing agency in Indore offering SEO, Google Ads, Meta Ads, social media, and lead generation built for measurable business growth.",
-    path: "/",
+  });
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
     absoluteTitle: true,
     keywords: [
       ...DEFAULT_SEO_KEYWORDS,

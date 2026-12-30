@@ -1684,3 +1684,18 @@
   opacity: 0.78;
   font-weight: 400;
 }
+
+.na-admin-seo-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1080px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .na-admin-seo-grid {
+    grid-template-columns: 1fr;
+  }
+}

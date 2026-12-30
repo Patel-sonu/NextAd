@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { AdminViewServerProps } from 'payload'
-import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, HelpCircle, Inbox, PanelTop, Phone, Plus, ShieldCheck, Sparkles, UserCheck, Users } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, FileText, FolderKanban, Globe, HelpCircle, Inbox, Info, PanelTop, Phone, Plus, ShieldCheck, Sparkles, UserCheck, Users } from 'lucide-react'
 import { parseCMSBlogPost } from '@/data/cmsBlog'
 import { parseCMSPortfolioItem } from '@/data/cmsPortfolio'
 import { parseCMSService } from '@/data/cmsService'
@@ -136,6 +136,22 @@ export default async function CustomAdminLayout({
             <span className="na-admin-card-copy">
               <strong>Hero Section</strong>
               <small>Homepage headline and description</small>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="na-admin-content-card" href="/admin/about-us">
+            <span className="na-admin-card-icon"><Info size={19} aria-hidden="true" /></span>
+            <span className="na-admin-card-copy">
+              <strong>About Us</strong>
+              <small>Visible heading and description on /about-us</small>
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="na-admin-content-card" href="/admin/seo">
+            <span className="na-admin-card-icon"><Globe size={19} aria-hidden="true" /></span>
+            <span className="na-admin-card-copy">
+              <strong>SEO Metadata</strong>
+              <small>Hidden &lt;head&gt; meta title &amp; description for every page</small>
             </span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

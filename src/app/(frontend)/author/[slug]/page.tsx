@@ -5,8 +5,10 @@ import { ArrowLeft, ChevronRight, UserRound } from 'lucide-react'
 import BlogCard from '@/components/ui/BlogCard'
 import SmartMediaImage from '@/components/ui/SmartMediaImage'
 import { isDisplayableImage } from '@/data/cmsBlog'
+import { resolvePageSeo } from '@/data/pageSeo'
 import { getPublicAuthorBySlugOrId } from '@/src/lib/authors'
 import { getPublishedBlogPostsByAuthor } from '@/src/lib/blogPosts'
+import { getPageSeo } from '@/src/lib/pageSeo'
 import JsonLd from '@/components/ui/JsonLd'
 import {
   buildPageMetadata,
@@ -50,15 +52,25 @@ function SocialBadgeIcon({
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const author = await getPublicAuthorBySlugOrId(slug)
+  const [author, seoOverride] = await Promise.all([
+    getPublicAuthorBySlugOrId(slug),
+    getPageSeo(`/author/${slug}`),
+  ])
   if (!author) return { title: 'Author Not Found' }
 
-  return buildPageMetadata({
+  const resolved = resolvePageSeo(seoOverride, {
+    path: `/author/${author.slug || slug}`,
     title: `${author.name} — Author Profile`,
     description:
       author.bio ||
       `Read articles and digital marketing insights by ${author.name} at NextAd.`,
-    path: `/author/${author.slug || slug}`,
+  })
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
     image: author.avatar || undefined,
     keywords: [author.name, author.designation, ...DEFAULT_SEO_KEYWORDS].filter(
       Boolean,

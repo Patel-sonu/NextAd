@@ -4,6 +4,8 @@ import { ChevronRight, ExternalLink, MapPin } from "lucide-react";
 import ContactSection from "@/components/sections/ContactSection";
 import JsonLd from "@/components/ui/JsonLd";
 import { getPublicContactDetails, type PublicContactDetails } from "@/src/lib/inquiries";
+import { resolvePageSeo } from "@/data/pageSeo";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -17,17 +19,27 @@ import {
 const DEFAULT_PLACE_NAME = "NextAd - Digital Marketing Agency Indore";
 const DEFAULT_COORDS = { lat: 22.7923645, lng: 75.9014696 };
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Contact NextAd — Book a Free Strategy Call",
-  description:
-    "Contact NextAd in Indore to discuss your business goals and request a free strategy call for SEO, Google Ads, Meta Ads, social media, and lead generation.",
-  path: "/contact-us",
-  keywords: [
-    ...DEFAULT_SEO_KEYWORDS,
-    "contact NextAd",
-    "digital marketing agency Indore contact",
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const seoOverride = await getPageSeo("/contact-us");
+  const resolved = resolvePageSeo(seoOverride, {
+    path: "/contact-us",
+    title: "Contact NextAd — Book a Free Strategy Call",
+    description:
+      "Contact NextAd in Indore to discuss your business goals and request a free strategy call for SEO, Google Ads, Meta Ads, social media, and lead generation.",
+  });
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
+    keywords: [
+      ...DEFAULT_SEO_KEYWORDS,
+      "contact NextAd",
+      "digital marketing agency Indore contact",
+    ],
+  });
+}
 
 function buildGoogleMapsEmbedUrl(address: string, mapLink?: string | null): string {
   const safeRawLink = sanitizeHttpUrl(mapLink);

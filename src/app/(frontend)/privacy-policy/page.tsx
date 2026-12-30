@@ -4,6 +4,8 @@ import { ChevronRight } from "lucide-react";
 import JsonLd from "@/components/ui/JsonLd";
 import { getPublicContactDetails } from "@/src/lib/inquiries";
 import { getPrivacyPolicy } from "@/src/lib/privacyPolicy";
+import { resolvePageSeo } from "@/data/pageSeo";
+import { getPageSeo } from "@/src/lib/pageSeo";
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -12,13 +14,23 @@ import {
 
 export const revalidate = 300;
 
-export const metadata: Metadata = buildPageMetadata({
-  title: "Privacy Policy",
-  description:
-    "Read NextAd's Privacy Policy explaining how we collect, use, store, and protect personal and business information submitted on our website.",
-  path: "/privacy-policy",
-  keywords: [...DEFAULT_SEO_KEYWORDS, "NextAd privacy policy"],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const seoOverride = await getPageSeo("/privacy-policy");
+  const resolved = resolvePageSeo(seoOverride, {
+    path: "/privacy-policy",
+    title: "Privacy Policy",
+    description:
+      "Read NextAd's Privacy Policy explaining how we collect, use, store, and protect personal and business information submitted on our website.",
+  });
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
+    keywords: [...DEFAULT_SEO_KEYWORDS, "NextAd privacy policy"],
+  });
+}
 
 export default async function PrivacyPolicyPage() {
   const [policy, contact] = await Promise.all([

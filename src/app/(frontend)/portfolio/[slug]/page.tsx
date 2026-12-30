@@ -6,6 +6,8 @@ import {
   getPublishedPortfolioBySlug,
   getPublishedPortfolioItems,
 } from '@/src/lib/portfolio'
+import { resolvePageSeo } from '@/data/pageSeo'
+import { getPageSeo } from '@/src/lib/pageSeo'
 import {
   buildPageMetadata,
   DEFAULT_SEO_KEYWORDS,
@@ -29,13 +31,23 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const item = await getPublishedPortfolioBySlug(slug)
+  const [item, seoOverride] = await Promise.all([
+    getPublishedPortfolioBySlug(slug),
+    getPageSeo(`/portfolio/${slug}`),
+  ])
   if (!item) return { title: 'Project Not Found' }
 
-  return buildPageMetadata({
+  const resolved = resolvePageSeo(seoOverride, {
+    path: `/portfolio/${item.slug}`,
     title: `${item.title} — Portfolio`,
     description: item.summary,
-    path: `/portfolio/${item.slug}`,
+  })
+
+  return buildPageMetadata({
+    title: resolved.title,
+    description: resolved.description,
+    path: resolved.slug,
+    absoluteTitle: resolved.hasCustomTitle,
     image: item.image || undefined,
     keywords: [item.title, item.category, item.client, ...DEFAULT_SEO_KEYWORDS].filter(
       Boolean,
