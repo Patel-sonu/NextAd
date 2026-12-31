@@ -69,12 +69,24 @@ export default async function Home() {
     <div className="selection:bg-[#F3292C] selection:text-white">
       <Hero title={heroContent.title} description={heroContent.description} />
       <Marquee />
-      <Services initialServices={publishedServices} />
-      <WhyChooseUs />
-      <Process />
-      <OwnerSection variant="strip" profile={ownerProfile} />
-      <HomeBlogTeaser posts={publishedPosts} />
-      <ContactSection variant="compact" initialContact={contactDetails} />
+      <div className="defer-section">
+        <Services initialServices={publishedServices} />
+      </div>
+      <div className="defer-section">
+        <WhyChooseUs />
+      </div>
+      <div className="defer-section">
+        <Process />
+      </div>
+      <div className="defer-section">
+        <OwnerSection variant="strip" profile={ownerProfile} />
+      </div>
+      <div className="defer-section">
+        <HomeBlogTeaser posts={publishedPosts} />
+      </div>
+      <div className="defer-section">
+        <ContactSection variant="compact" initialContact={contactDetails} />
+      </div>
     </div>
   );
 }

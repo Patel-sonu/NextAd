@@ -11,7 +11,7 @@
 
   --font-sans: var(--font-inter), sans-serif;
   --font-heading: var(--font-playfair), serif;
-  --font-subheading: var(--font-raleway), sans-serif;
+  --font-subheading: var(--font-inter), sans-serif;
 }
 
 :root {
@@ -35,4 +35,128 @@ body {
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Defer layout and paint work for below-the-fold homepage sections */
+.defer-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+/* GPU-composited Hero & Marquee animations (zero main-thread JS/TBT) */
+@keyframes nextad-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nextad-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nextad-tilt-spin {
+  from {
+    transform: rotateX(52deg) rotate(0deg);
+  }
+  to {
+    transform: rotateX(52deg) rotate(360deg);
+  }
+}
+
+@keyframes nextad-glow-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(48px, 32px, 0);
+  }
+}
+
+@keyframes nextad-glow-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-40px, -28px, 0);
+  }
+}
+
+@keyframes nextad-float-word {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(0, -18px, 0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes nextad-marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hero-glow-a {
+  animation: nextad-glow-a 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-glow-b {
+  animation: nextad-glow-b 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-spin-cw {
+  animation: nextad-spin-cw var(--spin-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+.hero-spin-ccw {
+  animation: nextad-spin-ccw var(--spin-duration, 28s) linear infinite;
+  will-change: transform;
+}
+
+.hero-tilt-spin {
+  animation: nextad-tilt-spin 20s linear infinite;
+  will-change: transform;
+}
+
+.hero-float-word {
+  animation: nextad-float-word 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nextad-marquee-track {
+  animation: nextad-marquee 26s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .nextad-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow-a,
+  .hero-glow-b,
+  .hero-spin-cw,
+  .hero-spin-ccw,
+  .hero-tilt-spin,
+  .hero-float-word,
+  .nextad-marquee-track {
+    animation: none !important;
+    will-change: auto;
+  }
 }

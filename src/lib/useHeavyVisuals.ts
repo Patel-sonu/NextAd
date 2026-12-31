@@ -9,8 +9,9 @@ type NavigatorWithConnection = Navigator & {
 }
 
 /**
- * Defers heavy ambient visuals until desktop viewport, non-reduced motion,
- * non-Save-Data, optional intersection activation, and browser idle time.
+ * Defers heavy ambient WebGL/canvas visuals until desktop viewport,
+ * non-reduced motion, non-Save-Data, intersection visibility, AND
+ * user interaction (or generous idle timeout) so LCP and TBT stay fast.
  */
 export function useHeavyVisuals({
   requireIdle = true,
@@ -46,6 +47,14 @@ export function useHeavyVisuals({
   useEffect(() => {
     if (!requireIdle || !allowed || !active || idleReady) return
 
+    let done = false
+    const activate = () => {
+      if (done) return
+      done = true
+      cleanup()
+      setIdleReady(true)
+    }
+
     const win = window as Window & {
       requestIdleCallback?: (
         cb: () => void,
@@ -54,17 +63,31 @@ export function useHeavyVisuals({
       cancelIdleCallback?: (id: number) => void
     }
 
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => setIdleReady(true), {
-        timeout: 1200,
-      })
-      return () => {
-        win.cancelIdleCallback?.(id)
+    let idleId: number | undefined
+    const timer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(activate, { timeout: 2000 })
+      } else {
+        activate()
+      }
+    }, 3200)
+
+    const interactionEvents = ['pointermove', 'scroll', 'keydown', 'touchstart'] as const
+    for (const evt of interactionEvents) {
+      window.addEventListener(evt, activate, { passive: true, once: true })
+    }
+
+    const cleanup = () => {
+      window.clearTimeout(timer)
+      if (idleId !== undefined) {
+        win.cancelIdleCallback?.(idleId)
+      }
+      for (const evt of interactionEvents) {
+        window.removeEventListener(evt, activate)
       }
     }
 
-    const timer = window.setTimeout(() => setIdleReady(true), 250)
-    return () => window.clearTimeout(timer)
+    return cleanup
   }, [requireIdle, allowed, active, idleReady])
 
   return allowed && active && idleReady

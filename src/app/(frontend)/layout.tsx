@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display, Raleway } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import SiteChrome from "@/components/layout/SiteChrome";
 import JsonLd from "@/components/ui/JsonLd";
 import {
@@ -26,14 +26,6 @@ const playfair = Playfair_Display({
   weight: ["400", "600", "700", "800", "900"],
   display: "swap",
   preload: true,
-});
-
-const raleway = Raleway({
-  subsets: ["latin"],
-  variable: "--font-raleway",
-  weight: ["400", "600", "700"],
-  display: "swap",
-  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -117,7 +109,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en-IN">
-      <body className={`${inter.variable} ${playfair.variable} ${raleway.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
         <JsonLd data={orgJsonLd} />
         <SiteChrome>{children}</SiteChrome>
       </body>

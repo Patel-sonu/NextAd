@@ -1,7 +1,3 @@
-"use client";
-
-import { useReducedMotion } from "framer-motion";
-
 const textItems = [
   "SEO & LOCAL SEARCH",
   "GOOGLE ADS",
@@ -14,8 +10,7 @@ const textItems = [
 ];
 
 export default function Marquee() {
-  const reduce = !!useReducedMotion();
-  const items = [...textItems, ...textItems, ...textItems, ...textItems];
+  const items = [...textItems, ...textItems];
 
   return (
     <section
@@ -23,23 +18,6 @@ export default function Marquee() {
       aria-label="Core capabilities"
       className="group relative w-full select-none overflow-hidden bg-[#FF9B00] py-3.5 sm:py-4"
     >
-      <style jsx>{`
-        @keyframes nextad-marquee {
-          0% {
-            transform: translate3d(0%, 0, 0);
-          }
-          100% {
-            transform: translate3d(-50%, 0, 0);
-          }
-        }
-        .nextad-marquee-track {
-          animation: nextad-marquee 26s linear infinite;
-        }
-        .group:hover .nextad-marquee-track {
-          animation-play-state: paused;
-        }
-      `}</style>
-
       {/* Edge fades matching orange */}
       <div
         aria-hidden="true"
@@ -51,11 +29,7 @@ export default function Marquee() {
       />
 
       <div className="flex items-center overflow-hidden">
-        <div
-          className={`flex shrink-0 items-center whitespace-nowrap ${
-            reduce ? "" : "nextad-marquee-track"
-          }`}
-        >
+        <div className="nextad-marquee-track flex shrink-0 items-center whitespace-nowrap">
           {items.map((item, index) => (
             <div key={index} className="mx-3 flex items-center sm:mx-8">
               <span className="font-[family-name:var(--font-playfair)] text-base font-extrabold uppercase tracking-widest text-[#071B3A] sm:text-2xl md:text-3xl">
