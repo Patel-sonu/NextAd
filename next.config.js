@@ -91,6 +91,11 @@ const nextConfig = {
         destination: '/services/meta-ads-agency-indore',
         permanent: true,
       },
+      {
+        source: '/services/social-media-management',
+        destination: '/services/social-media-marketing-indore',
+        permanent: true,
+      },
       { source: '/privacy', destination: '/privacy-policy', permanent: true },
       { source: '/terms', destination: '/terms-and-conditions', permanent: true },
       {

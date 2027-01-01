@@ -14,6 +14,7 @@ import {
 import SmartMediaImage from '@/components/ui/SmartMediaImage'
 import {
   isDisplayableImage,
+  makeBlogSlug,
   type BlogCategoryGroupItem,
 } from '@/data/cmsBlog'
 import {
@@ -674,7 +675,7 @@ export default function CMSBlogPostPage({
                       {grp.items.map((item) => (
                         <Link
                           key={item}
-                          href={`/blog?category=${encodeURIComponent(item)}`}
+                          href={`/blog?category=${makeBlogSlug(item)}`}
                           onClick={isEditable ? (e) => e.preventDefault() : undefined}
                           className="na-blog-topic-tag rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-[#F3292C] hover:text-[#F3292C]"
                         >

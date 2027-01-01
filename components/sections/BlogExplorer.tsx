@@ -15,6 +15,7 @@ import SmartMediaImage from "@/components/ui/SmartMediaImage";
 import BlogAnimatedBackground from "@/components/sections/BlogAnimatedBackground";
 import {
   isDisplayableImage,
+  makeBlogSlug,
   sortBlogsByLatest,
   type BlogCategoryGroupItem,
 } from "@/data/cmsBlog";
@@ -83,13 +84,21 @@ export default function BlogExplorer({
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterSelection>(() => {
     if (!initialCategory) return { type: "all" };
+    const targetLower = initialCategory.toLowerCase();
+    const targetSlug = makeBlogSlug(initialCategory);
     const matchedGroup = blogCategoryGroups.find(
-      (g) => g.group.toLowerCase() === initialCategory.toLowerCase(),
+      (g) =>
+        g.group.toLowerCase() === targetLower ||
+        makeBlogSlug(g.group) === targetSlug,
     );
     if (matchedGroup) return { type: "group", value: matchedGroup.group };
     const matchedSub = blogCategoryGroups
       .flatMap((g) => g.items)
-      .find((item) => item.toLowerCase() === initialCategory.toLowerCase());
+      .find(
+        (item) =>
+          item.toLowerCase() === targetLower ||
+          makeBlogSlug(item) === targetSlug,
+      );
     if (matchedSub) return { type: "subcategory", value: matchedSub };
     return { type: "all" };
   });
