@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { parseCMSService } from '@/data/cmsService'
+import { buildDeleteErrorResponse } from '@/src/lib/dbErrors'
 import { isActiveAdminUser } from '@/src/lib/security'
 
 export const dynamic = 'force-dynamic'
@@ -16,6 +17,49 @@ export async function DELETE(
   }
 
   const { id } = await context.params
+  const url = new URL(request.url)
+  const permanent = url.searchParams.get('permanent') === 'true'
+
+  if (permanent) {
+    const existing = (await payload
+      .findByID({
+        collection: 'services',
+        id,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null)) as unknown as Record<string, unknown> | null
+
+    if (!existing) {
+      return Response.json({ error: 'Service not found.' }, { status: 404 })
+    }
+
+    if (existing.deleted !== true && existing.status !== 'deleted') {
+      return Response.json(
+        {
+          error:
+            'Move this service to Deleted Services first before permanently deleting it.',
+        },
+        { status: 400 },
+      )
+    }
+
+    try {
+      await payload.delete({
+        collection: 'services',
+        id,
+        overrideAccess: true,
+      })
+      return Response.json({
+        deletedId: id,
+        permanent: true,
+        message: 'Service permanently deleted from the database.',
+      })
+    } catch (error) {
+      return buildDeleteErrorResponse(error, 'service')
+    }
+  }
+
   const updated = await payload
     .update({
       collection: 'services',

@@ -1,4 +1,5 @@
 import type { CollectionConfig, Where } from 'payload'
+import { removePageSeoEntries } from '@/src/lib/pageSeo'
 import { revalidatePortfolioRoutes } from '@/src/lib/revalidate'
 
 export const Portfolio: CollectionConfig = {
@@ -24,15 +25,34 @@ export const Portfolio: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      ({ doc }) => {
+      async ({ doc, previousDoc, req }) => {
         const slug = typeof doc?.slug === 'string' ? doc.slug : undefined
+        const prevSlug =
+          typeof previousDoc?.slug === 'string' ? previousDoc.slug : undefined
+        const isDeleted = doc?.deleted === true || doc?.status === 'deleted'
+        const pathsToDrop: string[] = []
+
+        if (prevSlug && prevSlug !== slug) {
+          pathsToDrop.push(`/portfolio/${prevSlug}`)
+          revalidatePortfolioRoutes(prevSlug)
+        }
+        if (isDeleted && slug) {
+          pathsToDrop.push(`/portfolio/${slug}`)
+        }
+        if (pathsToDrop.length > 0) {
+          await removePageSeoEntries(pathsToDrop, req.payload)
+        }
+
         revalidatePortfolioRoutes(slug)
         return doc
       },
     ],
     afterDelete: [
-      ({ doc }) => {
+      async ({ doc, req }) => {
         const slug = typeof doc?.slug === 'string' ? doc.slug : undefined
+        if (slug) {
+          await removePageSeoEntries([`/portfolio/${slug}`], req.payload)
+        }
         revalidatePortfolioRoutes(slug)
       },
     ],

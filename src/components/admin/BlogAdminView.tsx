@@ -67,6 +67,7 @@ const ADMIN_POSTS_PER_PAGE = 10
 
 type ConfirmDialogState =
   | { kind: 'delete-blog'; post: CMSBlogPost }
+  | { kind: 'permanent-delete-blog'; post: CMSBlogPost }
   | { kind: 'revert-blog'; post: CMSBlogPost }
   | { kind: 'delete-category'; category: CMSBlogCategory }
   | null
@@ -757,6 +758,41 @@ export default function BlogAdminView({
     }
   }
 
+  async function executePermanentDeleteBlog(post: CMSBlogPost) {
+    setActionBusy(true)
+    try {
+      const response = await fetch(`/api/admin/blogs/${post.id}?permanent=true`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      })
+      const data = (await response.json().catch(() => null)) as {
+        error?: string
+        message?: string
+      } | null
+      if (!response.ok) {
+        throw new Error(
+          data?.error ?? 'Could not permanently delete this blog post.',
+        )
+      }
+      setPosts((current) => current.filter((item) => item.id !== post.id))
+      if (selectedId === post.id) {
+        backToList()
+      }
+      showToast(data?.message ?? 'Blog permanently deleted from database.')
+      void refreshStats()
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : 'Could not permanently delete this blog post.',
+        'error',
+      )
+    } finally {
+      setActionBusy(false)
+      setConfirmDialog(null)
+    }
+  }
+
   async function executeRevertBlog(post: CMSBlogPost) {
     setActionBusy(true)
     try {
@@ -1125,6 +1161,40 @@ export default function BlogAdminView({
                   <Trash2 size={15} />
                 )}
                 {actionBusy ? 'Deleting...' : 'OK, Delete'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {confirmDialog.kind === 'permanent-delete-blog' && (
+          <>
+            <h2 id="na-confirm-title">Delete this blog permanently?</h2>
+            <p>
+              &ldquo;{confirmDialog.post.title}&rdquo; will be{' '}
+              <strong>permanently removed from the database</strong> along with
+              its SEO URL metadata. This action cannot be undone.
+            </p>
+            <div className="na-admin-confirm-modal-actions">
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-secondary"
+                onClick={() => setConfirmDialog(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-primary"
+                onClick={() => void executePermanentDeleteBlog(confirmDialog.post)}
+                disabled={actionBusy}
+              >
+                {actionBusy ? (
+                  <LoaderCircle className="na-admin-spinner" size={15} />
+                ) : (
+                  <Trash2 size={15} />
+                )}
+                {actionBusy ? 'Deleting...' : 'Delete permanently'}
               </button>
             </div>
           </>
@@ -1690,13 +1760,26 @@ export default function BlogAdminView({
                     )}
                   </span>
                   {activeTab === 'deleted' ? (
-                    <button
-                      type="button"
-                      className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
-                      onClick={() => setConfirmDialog({ kind: 'revert-blog', post })}
-                    >
-                      <RotateCcw size={14} aria-hidden="true" /> Revert to Unpublished
-                    </button>
+                    <div className="na-admin-card-actions">
+                      <button
+                        type="button"
+                        className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
+                        onClick={() => setConfirmDialog({ kind: 'revert-blog', post })}
+                      >
+                        <RotateCcw size={14} aria-hidden="true" /> Revert
+                      </button>
+                      <button
+                        type="button"
+                        className="na-admin-card-icon-btn is-danger"
+                        onClick={() =>
+                          setConfirmDialog({ kind: 'permanent-delete-blog', post })
+                        }
+                        title="Delete permanently from database"
+                        aria-label={`Permanently delete ${post.title}`}
+                      >
+                        <Trash2 size={14} aria-hidden="true" /> Delete permanently
+                      </button>
+                    </div>
                   ) : (
                     <div className="na-admin-card-actions">
                       <button

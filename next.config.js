@@ -14,6 +14,9 @@ if (s3Endpoint) {
 }
 
 const nextConfig = {
+  // Always emit <title>, meta description, canonical, robots, OG, and Twitter tags inside <head>
+  // instead of streaming them into <body> for crawlers not in Next's default bot list (e.g. Screaming Frog).
+  htmlLimitedBots: /.*/,
   poweredByHeader: false,
   compress: true,
   experimental: {

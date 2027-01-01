@@ -41,6 +41,7 @@ const ADMIN_SERVICES_PER_PAGE = 10
 
 type ConfirmDialogState =
   | { kind: 'delete-service'; service: CMSService }
+  | { kind: 'permanent-delete-service'; service: CMSService }
   | { kind: 'revert-service'; service: CMSService }
   | null
 
@@ -465,6 +466,44 @@ export default function ServiceAdminView({
     }
   }
 
+  async function executePermanentDeleteService(service: CMSService) {
+    setActionBusy(true)
+    try {
+      const response = await fetch(
+        `/api/admin/services/${service.id}?permanent=true`,
+        {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        },
+      )
+      const data = (await response.json().catch(() => null)) as {
+        error?: string
+        message?: string
+      } | null
+      if (!response.ok) {
+        throw new Error(
+          data?.error ?? 'Could not permanently delete this service.',
+        )
+      }
+      setServices((current) => current.filter((item) => item.id !== service.id))
+      if (selectedId === service.id) {
+        backToList()
+      }
+      showToast(data?.message ?? 'Service permanently deleted from database.')
+      void refreshStats()
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : 'Could not permanently delete this service.',
+        'error',
+      )
+    } finally {
+      setActionBusy(false)
+      setConfirmDialog(null)
+    }
+  }
+
   async function executeRevertService(service: CMSService) {
     setActionBusy(true)
     try {
@@ -637,6 +676,42 @@ export default function ServiceAdminView({
                   <Trash2 size={15} />
                 )}
                 {actionBusy ? 'Deleting...' : 'OK, Delete'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {confirmDialog.kind === 'permanent-delete-service' && (
+          <>
+            <h2 id="na-service-confirm-title">Delete this service permanently?</h2>
+            <p>
+              &ldquo;{confirmDialog.service.title}&rdquo; will be{' '}
+              <strong>permanently removed from the database</strong> along with
+              its SEO URL metadata. This action cannot be undone.
+            </p>
+            <div className="na-admin-confirm-modal-actions">
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-secondary"
+                onClick={() => setConfirmDialog(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-primary"
+                onClick={() =>
+                  void executePermanentDeleteService(confirmDialog.service)
+                }
+                disabled={actionBusy}
+              >
+                {actionBusy ? (
+                  <LoaderCircle className="na-admin-spinner" size={15} />
+                ) : (
+                  <Trash2 size={15} />
+                )}
+                {actionBusy ? 'Deleting...' : 'Delete permanently'}
               </button>
             </div>
           </>
@@ -865,13 +940,29 @@ export default function ServiceAdminView({
                       <strong>{service.metricValue || service.category || service.slug}</strong>
                     </span>
                     {activeTab === 'deleted' ? (
-                      <button
-                        type="button"
-                        className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
-                        onClick={() => setConfirmDialog({ kind: 'revert-service', service })}
-                      >
-                        <RotateCcw size={14} aria-hidden="true" /> Revoke
-                      </button>
+                      <div className="na-admin-card-actions">
+                        <button
+                          type="button"
+                          className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
+                          onClick={() => setConfirmDialog({ kind: 'revert-service', service })}
+                        >
+                          <RotateCcw size={14} aria-hidden="true" /> Revoke
+                        </button>
+                        <button
+                          type="button"
+                          className="na-admin-card-icon-btn is-danger"
+                          onClick={() =>
+                            setConfirmDialog({
+                              kind: 'permanent-delete-service',
+                              service,
+                            })
+                          }
+                          title="Delete permanently from database"
+                          aria-label={`Permanently delete ${service.title}`}
+                        >
+                          <Trash2 size={14} aria-hidden="true" /> Delete permanently
+                        </button>
+                      </div>
                     ) : (
                       <div className="na-admin-card-actions">
                         {activeTab === 'published' && (

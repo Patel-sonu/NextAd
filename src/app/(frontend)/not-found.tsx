@@ -19,9 +19,9 @@ export default function NotFound() {
           404 • Page Not Found
         </p>
 
-        <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+        <p className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           We couldn&apos;t find that page.
-        </h1>
+        </p>
 
         <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
           The page you are looking for may have moved or been updated. Explore

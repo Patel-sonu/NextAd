@@ -7,11 +7,6 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { DEFAULT_HERO_CONTENT } from "@/src/lib/heroDefaults";
 import { useHeavyVisuals } from "@/src/lib/useHeavyVisuals";
 
-const OrbitingWordSystem = dynamic(
-  () => import("@crazygl/hero-orbiting-word-system"),
-  { ssr: false, loading: () => null },
-);
-
 const MechanicalOrrery = dynamic(
   () => import("@crazygl/hero-orrery"),
   { ssr: false, loading: () => null },
@@ -29,10 +24,9 @@ const FLOATING_TEXTS = [
   { text: "Analytics", bottom: "30%", right: "10%", delay: "0.5s" },
   { text: "Branding", top: "45%", left: "5%", delay: "1.5s" },
   { text: "Strategy", top: "60%", right: "6%", delay: "2.5s" },
+  { text: "Content", top: "14%", right: "28%", delay: "1.8s" },
+  { text: "Growth", bottom: "16%", left: "34%", delay: "0.9s" },
 ];
-
-const ORBIT_WORDS =
-  "SEO\nSocial Media\nPPC\nContent\nAnalytics\nBranding\nStrategy\nGrowth\nLeads";
 
 export default function Hero({
   title = DEFAULT_HERO_CONTENT.title,
@@ -112,30 +106,7 @@ export default function Hero({
         )}
       </div>
 
-      {/* 2. Orbiting Words WebGL Layer (deferred desktop only) */}
-      <div className="absolute inset-[-20%] z-10 pointer-events-none flex items-center justify-center">
-        {showAmbientVisuals && (
-          <div className="w-full h-full relative pointer-events-auto opacity-70">
-            <Suspense fallback={null}>
-              <OrbitingWordSystem
-                heading=" "
-                subheading=" "
-                ctaLabel=""
-                orbitWords={ORBIT_WORDS}
-                orbitSpeed={0.15}
-                orbitDirection="mixed"
-                transparent={true}
-                starfieldDensity={0}
-                orbitWordColor="#ffffff"
-                orbitWordHoverColor="#F3292C"
-                bgColor="transparent"
-              />
-            </Suspense>
-          </div>
-        )}
-      </div>
-
-      {/* 3. Mechanical Orrery (pure CSS rings on initial load / mobile, WebGL deferred on desktop) */}
+      {/* 2. Mechanical Orrery (pure CSS rings on initial load / mobile, WebGL deferred on desktop) */}
       <div className="absolute inset-[-10%] z-15 pointer-events-none flex items-center justify-center opacity-70 lg:opacity-60">
         {showAmbientVisuals ? (
           <div className="w-full h-full relative">

@@ -1,4 +1,5 @@
 import type { CollectionConfig, Where } from 'payload'
+import { removePageSeoEntries } from '@/src/lib/pageSeo'
 import { revalidateBlogRoutes } from '@/src/lib/revalidate'
 
 export const BlogPosts: CollectionConfig = {
@@ -56,15 +57,34 @@ export const BlogPosts: CollectionConfig = {
       },
     ],
     afterChange: [
-      ({ doc }) => {
+      async ({ doc, previousDoc, req }) => {
         const slug = typeof doc?.slug === 'string' ? doc.slug : undefined
+        const prevSlug =
+          typeof previousDoc?.slug === 'string' ? previousDoc.slug : undefined
+        const isDeleted = doc?.deleted === true || doc?.status === 'deleted'
+        const pathsToDrop: string[] = []
+
+        if (prevSlug && prevSlug !== slug) {
+          pathsToDrop.push(`/blog/${prevSlug}`)
+          revalidateBlogRoutes(prevSlug)
+        }
+        if (isDeleted && slug) {
+          pathsToDrop.push(`/blog/${slug}`)
+        }
+        if (pathsToDrop.length > 0) {
+          await removePageSeoEntries(pathsToDrop, req.payload)
+        }
+
         revalidateBlogRoutes(slug)
         return doc
       },
     ],
     afterDelete: [
-      ({ doc }) => {
+      async ({ doc, req }) => {
         const slug = typeof doc?.slug === 'string' ? doc.slug : undefined
+        if (slug) {
+          await removePageSeoEntries([`/blog/${slug}`], req.payload)
+        }
         revalidateBlogRoutes(slug)
       },
     ],

@@ -46,6 +46,7 @@ const ADMIN_PORTFOLIO_PER_PAGE = 10
 
 type ConfirmDialogState =
   | { kind: 'delete-item'; item: CMSPortfolioItem }
+  | { kind: 'permanent-delete-item'; item: CMSPortfolioItem }
   | { kind: 'revert-item'; item: CMSPortfolioItem }
   | null
 
@@ -545,6 +546,44 @@ export default function PortfolioAdminView({
     }
   }
 
+  async function executePermanentDelete(item: CMSPortfolioItem) {
+    setActionBusy(true)
+    try {
+      const response = await fetch(
+        `/api/admin/portfolio/${item.id}?permanent=true`,
+        {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        },
+      )
+      const data = (await response.json().catch(() => null)) as {
+        error?: string
+        message?: string
+      } | null
+      if (!response.ok) {
+        throw new Error(
+          data?.error ?? 'Could not permanently delete this project.',
+        )
+      }
+      setItems((current) => current.filter((entry) => entry.id !== item.id))
+      if (selectedId === item.id) {
+        backToList()
+      }
+      showToast(data?.message ?? 'Project permanently deleted from database.')
+      void refreshStats()
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : 'Could not permanently delete this project.',
+        'error',
+      )
+    } finally {
+      setActionBusy(false)
+      setConfirmDialog(null)
+    }
+  }
+
   async function executeRevert(item: CMSPortfolioItem) {
     setActionBusy(true)
     try {
@@ -689,6 +728,40 @@ export default function PortfolioAdminView({
                   <Trash2 size={15} />
                 )}
                 {actionBusy ? 'Deleting...' : 'OK, Delete'}
+              </button>
+            </div>
+          </>
+        )}
+
+        {confirmDialog.kind === 'permanent-delete-item' && (
+          <>
+            <h2 id="na-pf-confirm-title">Delete this project permanently?</h2>
+            <p>
+              &ldquo;{confirmDialog.item.title}&rdquo; will be{' '}
+              <strong>permanently removed from the database</strong> along with
+              its SEO URL metadata. This action cannot be undone.
+            </p>
+            <div className="na-admin-confirm-modal-actions">
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-secondary"
+                onClick={() => setConfirmDialog(null)}
+                disabled={actionBusy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="na-admin-button na-admin-button-primary"
+                onClick={() => void executePermanentDelete(confirmDialog.item)}
+                disabled={actionBusy}
+              >
+                {actionBusy ? (
+                  <LoaderCircle className="na-admin-spinner" size={15} />
+                ) : (
+                  <Trash2 size={15} />
+                )}
+                {actionBusy ? 'Deleting...' : 'Delete permanently'}
               </button>
             </div>
           </>
@@ -979,13 +1052,29 @@ export default function PortfolioAdminView({
                       <strong>{item.metricValue || item.client || item.slug}</strong>
                     </span>
                     {activeTab === 'deleted' ? (
-                      <button
-                        type="button"
-                        className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
-                        onClick={() => setConfirmDialog({ kind: 'revert-item', item })}
-                      >
-                        <RotateCcw size={14} aria-hidden="true" /> Revoke
-                      </button>
+                      <div className="na-admin-card-actions">
+                        <button
+                          type="button"
+                          className="na-admin-button na-admin-button-secondary na-admin-card-action-btn"
+                          onClick={() => setConfirmDialog({ kind: 'revert-item', item })}
+                        >
+                          <RotateCcw size={14} aria-hidden="true" /> Revoke
+                        </button>
+                        <button
+                          type="button"
+                          className="na-admin-card-icon-btn is-danger"
+                          onClick={() =>
+                            setConfirmDialog({
+                              kind: 'permanent-delete-item',
+                              item,
+                            })
+                          }
+                          title="Delete permanently from database"
+                          aria-label={`Permanently delete ${item.title}`}
+                        >
+                          <Trash2 size={14} aria-hidden="true" /> Delete permanently
+                        </button>
+                      </div>
                     ) : (
                       <div className="na-admin-card-actions">
                         <button

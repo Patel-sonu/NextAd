@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { removePageSeoEntries } from '@/src/lib/pageSeo'
 import { revalidateAuthorRoutes } from '@/src/lib/revalidate'
 import { ADMIN_TOKEN_TTL_SECONDS, isActiveAdminUser } from '@/src/lib/security'
 
@@ -20,15 +21,49 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      ({ doc }) => {
+      async ({ doc, previousDoc, req }) => {
         const slug =
           typeof doc?.profileSlug === 'string' && doc.profileSlug
             ? doc.profileSlug
             : doc?.id !== undefined
               ? String(doc.id)
               : undefined
+        const prevSlug =
+          typeof previousDoc?.profileSlug === 'string' && previousDoc.profileSlug
+            ? previousDoc.profileSlug
+            : previousDoc?.id !== undefined
+              ? String(previousDoc.id)
+              : undefined
+        const isInactive = doc?.active === false || doc?.status === 'inactive'
+        const pathsToDrop: string[] = []
+
+        if (prevSlug && prevSlug !== slug) {
+          pathsToDrop.push(`/author/${prevSlug}`)
+          revalidateAuthorRoutes(prevSlug)
+        }
+        if (isInactive && slug) {
+          pathsToDrop.push(`/author/${slug}`)
+        }
+        if (pathsToDrop.length > 0) {
+          await removePageSeoEntries(pathsToDrop, req.payload)
+        }
+
         revalidateAuthorRoutes(slug)
         return doc
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        const slug =
+          typeof doc?.profileSlug === 'string' && doc.profileSlug
+            ? doc.profileSlug
+            : doc?.id !== undefined
+              ? String(doc.id)
+              : undefined
+        if (slug) {
+          await removePageSeoEntries([`/author/${slug}`], req.payload)
+        }
+        revalidateAuthorRoutes(slug)
       },
     ],
     beforeLogin: [
