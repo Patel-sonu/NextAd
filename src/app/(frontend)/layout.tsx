@@ -40,6 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
+    verification: {
+      google: "OMwIXITYKRUVPmyr3Uc2zaqwLPGt-jBsFWHZqAQYhCY",
+    },
     title: {
       default: branding.tabTitle,
       template: `%s | ${branding.siteName}`,
